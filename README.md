@@ -1,9 +1,83 @@
-# Online Printing & Delivery System
+# InkDrop — Online Printing & Delivery System
+
+![Django](https://img.shields.io/badge/Django_REST-092E20?style=flat-square&logo=django&logoColor=white)
+![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=flat-square&logo=tailwind-css&logoColor=38B2AC)
+![MySQL](https://img.shields.io/badge/MySQL-005C84?style=flat-square&logo=mysql&logoColor=white)
 
 ## Project Overview
-The **Online Printing & Delivery System** is a comprehensive digital platform designed to automate and streamline the printing process. It allows customers to upload documents, customize print settings, receive dynamic real-time pricing, and track their delivery. Additionally, it provides print shop operators with a robust dashboard to manage orders and assign delivery agents efficiently.
+**InkDrop** is a full-stack digital printing and delivery management platform designed to automate the end-to-end printing workflow. Customers can upload PDF documents with automatic page-count detection, configure paper size, color mode, layout, and binding options, receive real-time dynamic pricing, and track their orders from printing to doorstep delivery.
 
-This repository contains the complete software engineering documentation, encompassing both the **System Analysis & Design** and **Database Design** phases.
+The platform also provides dedicated operational workspaces for **Print Shop Operators** (to manage production queues, download print-ready PDFs, and assign couriers) and **Delivery Agents** (to manage assigned deliveries and update fulfillment/payment statuses).
+
+This repository encompasses the complete software engineering lifecycle:
+1. **System Analysis & Design**
+2. **Database Design & SQL Implementation**
+3. **Full-Stack Web Application (`backend/` & `frontend/`)**
+
+---
+
+## Key System Features
+
+- **Role-Based Workspaces & Authentication:** Custom token-based authentication separating **Customer**, **Operator**, and **Delivery Agent** (`Delivery_Agent`) portals.
+- **Automated PDF Processing:** Server-side PDF validation and page extraction using `pypdf`, dynamically calculating subtotals against print configurations (`A4`, `A3`, `A1`, Color/B&W, Single/Double-Sided, Binding).
+- **Real-Time Order & Fulfillment Pipeline:** Full lifecycle tracking (`Pending` → `Processing` → `Printing` → `Out_for_Delivery` → `Delivered` / `Cancelled`).
+- **Integrated Payment Tracking:** Supports `Cash_on_Delivery`, `Vodafone_Cash`, `InstaPay`, and `Credit_Card` with automatic payment status reconciliation upon delivery.
+
+---
+
+## Repository Structure
+
+```text
+InkDrop/
+├── backend/                  # Django REST Framework API & MySQL integration
+│   ├── accounts/             # Custom user model, token auth, role management
+│   ├── orders/               # PDF upload, configurations, relational orders & payments
+│   └── manage.py
+├── frontend/                 # React (Vite) + Tailwind CSS SPA
+│   └── src/
+│       ├── api/              # Axios client with auth interceptors
+│       ├── context/          # Global AuthContext
+│       └── pages/            # CreateOrder, MyOrders, OperatorDashboard, DeliveryDashboard
+├── Docs/
+│   ├── System Analysis & Design/
+│   └── Database/
+└── README.md
+```
+
+---
+
+## Local Setup & Installation
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+ & npm
+- MySQL Server 8.0+
+
+### 1. Database Setup
+Create the `InkDrop_db` database and execute the schema/seed script located in `./Docs/Database/SQL/`:
+```bash
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS InkDrop_db;"
+mysql -u root -p InkDrop_db < "./Docs/Database/SQL/Online Printing System - SQL code .sql"
+```
+
+### 2. Backend Setup (Django REST API)
+```bash
+cd backend
+python3 -m venv venv
+source venv/bin/activate        # On Windows: venv\Scripts\activate
+pip install django djangorestframework django-cors-headers mysqlclient pypdf
+python3 manage.py runserver
+```
+The API will run at `http://127.0.0.1:8000`.
+
+### 3. Frontend Setup (React + Vite)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The web application will run at `http://localhost:5173`.
 
 ---
 
@@ -35,10 +109,12 @@ This section covers the conceptual, logical, and physical data models engineered
 ---
 
 ## Tools & Technologies Used
-- **System Modeling & Diagrams:** [draw.io](https://app.diagrams.net/) (For UML, DFD & ERD creation)
-- **Documentation & Formatting:** Microsoft Word, PDF Formatting
+- **Backend:** Python, Django, Django REST Framework, `pypdf`
+- **Frontend:** React, Vite, Tailwind CSS, Axios, Lucide Icons
+- **Database:** MySQL 8.0, DBeaver
+- **System Modeling & Diagrams:** [draw.io](https://app.diagrams.net/) (UML, DFD & ERD)
 - **Version Control:** Git & GitHub
 
 ---
 
-*This project was developed as part of the System Analysis & Design and Database Management courses (Academic Year 2025-2026).*
+*Developed as part of the System Analysis & Design and Database Management courses (Academic Year 2025–2026).*
