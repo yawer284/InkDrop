@@ -1,17 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 @import "tailwindcss";
 
 @layer base {
-  body {
-    font-family: 'Inter', sans-serif;
-    background-color: #ffffff;
-    color: #0f172a;
+  html {
+    scroll-behavior: smooth;
+    background-color: #F3F4F6;
+    color: #181A20;
+    font-size: 17px;
   }
 
-  h1, h2, h3, .font-display {
+  @media (min-width: 1024px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    background-color: #F3F4F6;
+    color: #181A20;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
     font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+}
+/* تكبير المقاسات الصغيرة تلقائياً لوضوح القراءة في كل الصفحات */
+@layer utilities {
+  .text-\[11px\] {
+    font-size: 13px !important;
+  }
+  .text-\[12px\] {
+    font-size: 14px !important;
+  }
+  .text-\[13px\] {
+    font-size: 15px !important;
+  }
+  .text-\[14px\] {
+    font-size: 16px !important;
+  }
+  .text-\[15px\] {
+    font-size: 17px !important;
+  }
+  .text-\[16px\] {
+    font-size: 18px !important;
+  }
+}
+
+/* Ink & CMYK Print Studio Design System Utilities */
+@layer components {
+  .ink-card {
+    background-color: #FFFFFF;
+    border: 2.5px solid #181A20;
+    border-radius: 1.5rem;
+    box-shadow: 6px 6px 0px #181A20;
+  }
+
+  .ink-card-blue {
+    background-color: #FFFFFF;
+    border: 2.5px solid #181A20;
+    border-radius: 1.5rem;
+    box-shadow: 7px 7px 0px #2D68FE;
+  }
+
+  .ink-btn-primary {
+    background-color: #2D68FE;
+    color: #FFFFFF;
+    font-weight: 800;
+    border: 2px solid #181A20;
+    border-radius: 0.9rem;
+    box-shadow: 4px 4px 0px #181A20;
+    transition: all 0.18s ease;
+  }
+
+  .ink-btn-primary:hover {
+    background-color: #1E56E8;
+    transform: translate(1px, 1px);
+    box-shadow: 2.5px 2.5px 0px #181A20;
+  }
+
+  .ink-btn-secondary {
+    background-color: #FFFFFF;
+    color: #181A20;
+    font-weight: 800;
+    border: 2px solid #181A20;
+    border-radius: 0.9rem;
+    box-shadow: 4px 4px 0px #181A20;
+    transition: all 0.18s ease;
+  }
+
+  .ink-btn-secondary:hover {
+    background-color: rgba(255, 184, 0, 0.2);
+    transform: translate(1px, 1px);
+    box-shadow: 2.5px 2.5px 0px #181A20;
+  }
+
+  .ink-input {
+    background-color: #FFFFFF;
+    border: 2px solid #181A20;
+    border-radius: 0.9rem;
+    box-shadow: 3px 3px 0px #181A20;
+    transition: all 0.18s ease;
+  }
+
+  .ink-input:focus {
+    outline: none;
+    border-color: #2D68FE;
+    box-shadow: 3px 3px 0px #2D68FE;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes floatClay {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-11px) rotate(1deg);
+  }
+}
+
+@keyframes floatSphere {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+@keyframes bobWave1 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes bobWave2 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-13px); }
+}
+
+@keyframes bobWave3 {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-float-clay {
+  animation: floatClay 4.2s ease-in-out infinite;
+}
+
+.animate-float-sphere {
+  animation: floatSphere 3.2s ease-in-out infinite;
+}
+
+.animate-bob-1 {
+  animation: bobWave1 3.4s ease-in-out infinite;
+}
+
+.animate-bob-2 {
+  animation: bobWave2 3.8s ease-in-out 0.35s infinite;
+}
+
+.animate-bob-3 {
+  animation: bobWave3 3.5s ease-in-out 0.7s infinite;
 }

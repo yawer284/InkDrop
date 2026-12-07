@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Loader2,
   KeyRound,
+  ArrowRight,
 } from 'lucide-react';
 import api from '../api/axios';
 
@@ -52,9 +53,7 @@ function isCashPayment(order) {
 
 function summarizePackage(order) {
   const items = order.items || order.order_items || [];
-  if (items.length === 0) {
-    return 'Printed Order Package';
-  }
+  if (items.length === 0) return 'Printed Order Package';
 
   const totalCount = items.reduce((sum, it) => sum + Number(it.copies || 1), 0);
   const itemWord = totalCount === 1 ? 'Printed Item' : 'Printed Items';
@@ -80,7 +79,7 @@ function summarizePackage(order) {
 
 export default function DeliveryDashboard() {
   const [orders, setOrders] = useState([]);
-  const [activeTab, setActiveTab] = useState('pickup'); // 'pickup' | 'active' | 'completed'
+  const [activeTab, setActiveTab] = useState('pickup');
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [verifyingOrderId, setVerifyingOrderId] = useState(null);
@@ -155,9 +154,7 @@ export default function DeliveryDashboard() {
     setVerifyingOrderId(orderId);
     setPinDigits(['', '', '', '']);
     setPinError('');
-    setTimeout(() => {
-      inputRefs.current[0]?.focus();
-    }, 50);
+    setTimeout(() => inputRefs.current[0]?.focus(), 50);
   };
 
   const handleDigitChange = (index, value) => {
@@ -166,10 +163,7 @@ export default function DeliveryDashboard() {
     next[index] = clean;
     setPinDigits(next);
     setPinError('');
-
-    if (clean && index < 3) {
-      inputRefs.current[index + 1]?.focus();
-    }
+    if (clean && index < 3) inputRefs.current[index + 1]?.focus();
   };
 
   const handleDigitKeyDown = (index, e) => {
@@ -186,13 +180,10 @@ export default function DeliveryDashboard() {
       .slice(0, 4);
     if (!pasted) return;
     const next = ['', '', '', ''];
-    for (let i = 0; i < pasted.length; i += 1) {
-      next[i] = pasted[i];
-    }
+    for (let i = 0; i < pasted.length; i += 1) next[i] = pasted[i];
     setPinDigits(next);
     setPinError('');
-    const nextFocus = Math.min(pasted.length, 3);
-    inputRefs.current[nextFocus]?.focus();
+    inputRefs.current[Math.min(pasted.length, 3)]?.focus();
   };
 
   const handleStatusUpdate = async (orderId, nextStatus, deliveryPin = '') => {
@@ -201,9 +192,7 @@ export default function DeliveryDashboard() {
     setPinError('');
     try {
       const payload = { order_status: nextStatus };
-      if (nextStatus === 'Delivered') {
-        payload.delivery_pin = deliveryPin;
-      }
+      if (nextStatus === 'Delivered') payload.delivery_pin = deliveryPin;
 
       const res = await api.patch(`/orders/${orderId}/status/`, payload);
       setOrders((prev) =>
@@ -211,7 +200,7 @@ export default function DeliveryDashboard() {
       );
       showToast(
         nextStatus === 'Out_for_Delivery'
-          ? `Order #ORD-${orderId} is now Out for Delivery`
+          ? `Order #ORD-${orderId} is Out for Delivery`
           : `Order #ORD-${orderId} verified & delivered`
       );
       if (nextStatus === 'Out_for_Delivery') setActiveTab('active');
@@ -225,11 +214,8 @@ export default function DeliveryDashboard() {
         err.response?.data?.error ||
         err.response?.data?.detail ||
         'Could not update delivery status.';
-      if (nextStatus === 'Delivered') {
-        setPinError(msg);
-      } else {
-        setError(msg);
-      }
+      if (nextStatus === 'Delivered') setPinError(msg);
+      else setError(msg);
     } finally {
       setUpdatingId(null);
     }
@@ -242,28 +228,34 @@ export default function DeliveryDashboard() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-[#FFFFFF]">
-      <div className="max-w-[960px] mx-auto px-4 sm:px-8 py-8 space-y-6">
-        {/* Toast Feedback */}
+    <div className="min-h-[calc(100vh-92px)] bg-[#F3F4F6] text-[#181A20]">
+      <div className="max-w-[1040px] mx-auto px-4 sm:px-8 py-8 space-y-7">
+        {/* Toast Notification */}
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0F172A] text-white text-[13px] font-medium shadow-lg">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-[#181A20] text-white border-2 border-[#2D68FE] shadow-[5px_5px_0px_#2D68FE] text-[15px] font-extrabold">
+            <CheckCircle2 className="w-5 h-5 text-[#FFB800] shrink-0" />
             <span>{toast}</span>
           </div>
         )}
 
-        {/* Header & Segmented Tabs */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* Header & Ink Segmented Tabs */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h1 className="font-display text-[24px] font-bold tracking-tight text-[#0F172A]">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#2D68FE]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FFB800]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#06B6D4]" />
+            </div>
+            <h1 className="font-display text-[34px] sm:text-[40px] font-extrabold tracking-tight text-[#181A20]">
               Courier Delivery Route
             </h1>
-            <p className="text-[14px] text-[#64748B] mt-0.5">
-              Pick up ready print batches and verify customer PIN at handoff
+            <p className="text-[16px] text-[#525866] font-semibold mt-0.5">
+              Pick up sealed print parcels and verify 4-digit PIN on arrival
             </p>
           </div>
 
-          <div className="inline-flex items-center p-1 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] self-start">
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] self-start">
             {tabs.map((tab) => {
               const active = activeTab === tab.key;
               return (
@@ -271,10 +263,10 @@ export default function DeliveryDashboard() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-4 py-2 rounded-xl text-[14px] font-extrabold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#FFFFFF] text-[#2563EB] font-semibold shadow-2xs border border-[#E2E8F0]/80'
-                      : 'text-[#64748B] hover:text-[#0F172A] border border-transparent'
+                      ? 'bg-[#2D68FE] text-white border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20]'
+                      : 'text-[#181A20] hover:bg-[#FFB800]/20 border-2 border-transparent'
                   }`}
                 >
                   {tab.label} ({tab.count})
@@ -286,36 +278,36 @@ export default function DeliveryDashboard() {
 
         {/* Error Banner */}
         {error && (
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[13px] flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+          <div className="p-4 rounded-2xl bg-red-50 border-2 border-[#181A20] shadow-[4px_4px_0px_#EF4444] text-red-700 text-[16px] font-extrabold flex items-center gap-2.5">
+            <AlertCircle className="w-5 h-5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Content */}
+        {/* Orders List */}
         {loading ? (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {[1, 2].map((n) => (
               <div
                 key={n}
-                className="h-44 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/60 animate-pulse"
+                className="h-48 rounded-3xl bg-white border-2 border-[#181A20]/20 animate-pulse"
               />
             ))}
           </div>
         ) : displayedOrders.length === 0 ? (
-          <div className="py-16 px-6 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/40 text-center">
-            <div className="w-12 h-12 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center mx-auto text-[#64748B] mb-3">
-              <Truck className="w-6 h-6" />
+          <div className="ink-card py-16 px-6 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-[#EEF3FF] border-2 border-[#181A20] text-[#2D68FE] flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0px_#181A20]">
+              <Truck className="w-8 h-8" />
             </div>
-            <h2 className="font-display text-[16px] font-semibold text-[#0F172A]">
+            <h2 className="font-display text-[24px] font-extrabold text-[#181A20]">
               No orders in {tabs.find((t) => t.key === activeTab)?.label}
             </h2>
-            <p className="text-[13px] text-[#64748B] mt-1">
-              Orders assigned to you by the print studio will appear here.
+            <p className="text-[16px] text-[#525866] font-semibold mt-1">
+              Assigned print deliveries will show up here automatically.
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {displayedOrders.map((order) => {
               const id = getOrderId(order);
               const rawStatus = getRawStatus(order);
@@ -338,21 +330,39 @@ export default function DeliveryDashboard() {
               const isVerifying = verifyingOrderId === id;
               const fullPin = pinDigits.join('');
 
+              const statusDotColor =
+                status === 'completed'
+                  ? '#10B981'
+                  : status === 'active'
+                  ? '#2D68FE'
+                  : '#FFB800';
+
               return (
                 <article
                   key={id}
-                  className="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 space-y-4 transition-colors hover:border-slate-300"
+                  className="relative bg-white rounded-3xl border-[2.5px] border-[#181A20] shadow-[6px_6px_0px_#181A20] p-6 space-y-5 transition-all"
                 >
-                  {/* Top Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#E2E8F0]">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-display text-[15px] font-bold text-[#0F172A] tabular-nums">
+                  {/* CMYK Status Ink Splatter on Card Top-Right */}
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: statusDotColor }}
+                    className="absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full border-2 border-[#181A20]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-4 right-5 w-2.5 h-2.5 rounded-full bg-[#06B6D4]"
+                  />
+
+                  {/* Top Row: Order ID, Status & Payment Badge */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[#181A20]">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="px-3 py-1 rounded-xl bg-[#181A20] text-white font-display text-[19px] font-extrabold tabular-nums">
                         #ORD-{id}
                       </span>
 
                       {status === 'pickup' && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[13px] font-extrabold bg-[#FFF6DB] text-[#92400E] border-2 border-[#181A20]">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#FFB800] border border-[#181A20]" />
                           {isReadyForPickup
                             ? 'Ready for Pickup'
                             : 'Assigned • Printing'}
@@ -360,50 +370,52 @@ export default function DeliveryDashboard() {
                       )}
 
                       {status === 'active' && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#DBEAFE]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[13px] font-extrabold bg-[#EEF3FF] text-[#2D68FE] border-2 border-[#181A20]">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#2D68FE] animate-ping" />
                           Out for Delivery
                         </span>
                       )}
 
                       {status === 'completed' && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[13px] font-extrabold bg-emerald-50 text-emerald-800 border-2 border-[#181A20]">
+                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-[#181A20]" />
                           Delivered
                         </span>
                       )}
                     </div>
 
                     {cod ? (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[12px] font-semibold tabular-nums">
-                        <Banknote className="w-3.5 h-3.5 text-amber-600" />
+                      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFB800] text-[#181A20] border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20] text-[14px] font-extrabold tabular-nums">
+                        <Banknote className="w-4 h-4" />
                         <span>Collect {amount} EGP (Cash)</span>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Prepaid Online ({amount} EGP)</span>
+                      <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20] text-[14px] font-extrabold">
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Prepaid ({amount} EGP)</span>
                       </div>
                     )}
                   </div>
 
-                  {/* Destination & Recipient */}
+                  {/* Address & Customer Contact */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="flex items-start gap-2">
-                        <MapPin className="w-4 h-4 text-[#2563EB] shrink-0 mt-1" />
-                        <p className="font-display text-[17px] font-bold text-[#0F172A] leading-snug">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="w-5 h-5 text-[#2D68FE] shrink-0 mt-1" />
+                        <p className="font-display text-[20px] font-extrabold text-[#181A20]">
                           {order.delivery_address || 'Local Delivery Address'}
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 pl-6 text-[13px] text-[#64748B]">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
-                          <User className="w-3.5 h-3.5 text-[#64748B]" />
+                      <div className="flex flex-wrap items-center gap-3 pl-7 text-[15px] text-[#525866] font-bold">
+                        <span className="inline-flex items-center gap-1.5 font-extrabold text-[#181A20]">
+                          <User className="w-4 h-4 text-[#2D68FE]" />
                           {customerName}
                         </span>
                         {customerPhone && (
-                          <span className="tabular-nums">{customerPhone}</span>
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[#F3F4F6] text-[#181A20] tabular-nums">
+                            {customerPhone}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -411,23 +423,23 @@ export default function DeliveryDashboard() {
                     {customerPhone && (
                       <a
                         href={`tel:${customerPhone}`}
-                        className="h-9 px-3.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#2563EB] text-[#0F172A] hover:text-[#2563EB] text-[13px] font-semibold inline-flex items-center justify-center gap-2 transition-colors shrink-0 self-start sm:self-center"
+                        className="ink-btn-secondary px-4 py-2.5 text-[14px] inline-flex items-center gap-2 shrink-0 self-start sm:self-center"
                       >
-                        <Phone className="w-3.5 h-3.5" />
+                        <Phone className="w-4 h-4 text-[#2D68FE]" />
                         <span>Call Customer</span>
                       </a>
                     )}
                   </div>
 
-                  {/* Package Summary */}
-                  <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]/80 text-[13px] text-[#0F172A]">
-                    <Package className="w-4 h-4 text-[#64748B] shrink-0" />
-                    <span className="font-medium">
-                      {summarizePackage(order)}
-                    </span>
+                  {/* Package Summary Box */}
+                  <div className="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#F8FAFC] border-2 border-[#181A20] text-[15px] text-[#181A20]">
+                    <div className="w-9 h-9 rounded-xl bg-[#2D68FE] text-white border border-[#181A20] flex items-center justify-center shrink-0">
+                      <Package className="w-4 h-4" />
+                    </div>
+                    <span className="font-extrabold">{summarizePackage(order)}</span>
                   </div>
 
-                  {/* Primary Action Button */}
+                  {/* Action Buttons */}
                   {status === 'pickup' && (
                     <button
                       type="button"
@@ -435,14 +447,15 @@ export default function DeliveryDashboard() {
                       onClick={() =>
                         handleStatusUpdate(id, 'Out_for_Delivery')
                       }
-                      className="w-full h-11 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                      className="ink-btn-primary w-full py-3.5 text-[16px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {isUpdating ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-5 h-5 animate-spin" />
                       ) : (
-                        <Truck className="w-4 h-4" />
+                        <Truck className="w-5 h-5" />
                       )}
-                      <span>Confirm Pickup →</span>
+                      <span>Confirm Pickup</span>
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
 
@@ -450,23 +463,24 @@ export default function DeliveryDashboard() {
                     <button
                       type="button"
                       onClick={() => openPinVerification(id)}
-                      className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                      className="ink-btn-primary w-full py-3.5 text-[16px] flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <KeyRound className="w-4 h-4" />
-                      <span>Enter Customer PIN to Deliver →</span>
+                      <KeyRound className="w-5 h-5" />
+                      <span>Enter Customer PIN</span>
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
 
-                  {/* 4-Digit PIN Verification Drawer */}
+                  {/* 4-Digit PIN Verification Panel */}
                   {status === 'active' && isVerifying && (
-                    <div className="p-4 sm:p-5 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] space-y-4">
+                    <div className="p-5 rounded-2xl bg-[#EEF3FF] border-2 border-[#181A20] shadow-[4px_4px_0px_#2D68FE] space-y-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-[14px] font-bold text-[#0F172A]">
-                            Verify Customer Delivery PIN
+                          <p className="text-[18px] font-extrabold text-[#181A20]">
+                            Enter 4-Digit Delivery PIN
                           </p>
-                          <p className="text-[12px] text-[#64748B] mt-0.5">
-                            Ask {customerName} for the 4-digit code shown on their InkDrop order screen.
+                          <p className="text-[14px] text-[#525866] font-semibold">
+                            Ask {customerName} for their order verification code.
                           </p>
                         </div>
                         <button
@@ -475,14 +489,14 @@ export default function DeliveryDashboard() {
                             setVerifyingOrderId(null);
                             setPinError('');
                           }}
-                          className="text-[12px] font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                          className="px-3 py-1 rounded-xl bg-white border border-[#181A20] text-[13px] font-extrabold text-[#181A20] hover:bg-[#FFB800]/20 cursor-pointer"
                         >
                           Cancel
                         </button>
                       </div>
 
                       <div
-                        className="flex items-center justify-center gap-3"
+                        className="flex items-center justify-center gap-3.5"
                         onPaste={handlePinPaste}
                       >
                         {pinDigits.map((digit, idx) => (
@@ -500,14 +514,14 @@ export default function DeliveryDashboard() {
                             }
                             onKeyDown={(e) => handleDigitKeyDown(idx, e)}
                             aria-label={`PIN digit ${idx + 1}`}
-                            className="w-12 h-13 text-center font-display text-[22px] font-bold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-xl focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 outline-none tabular-nums"
+                            className="w-15 h-15 text-center font-display text-[28px] font-extrabold text-[#181A20] bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] rounded-2xl focus:border-[#2D68FE] focus:shadow-[3px_3px_0px_#2D68FE] outline-none tabular-nums"
                           />
                         ))}
                       </div>
 
                       {pinError && (
-                        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[12px] flex items-center gap-2">
-                          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                        <div className="p-3.5 rounded-xl bg-red-50 border-2 border-[#181A20] text-red-700 text-[14px] font-extrabold flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
                           <span>{pinError}</span>
                         </div>
                       )}
@@ -518,12 +532,12 @@ export default function DeliveryDashboard() {
                         onClick={() =>
                           handleStatusUpdate(id, 'Delivered', fullPin)
                         }
-                        className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                        className="ink-btn-primary w-full py-3.5 text-[16px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                       >
                         {isUpdating ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
-                          <CheckCircle2 className="w-4 h-4" />
+                          <CheckCircle2 className="w-5 h-5" />
                         )}
                         <span>Confirm Delivery ✓</span>
                       </button>

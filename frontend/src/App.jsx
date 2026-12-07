@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import CreateOrder from './pages/CreateOrder';
@@ -9,22 +10,14 @@ import MyOrders from './pages/MyOrders';
 import OperatorDashboard from './pages/OperatorDashboard';
 import DeliveryDashboard from './pages/DeliveryDashboard';
 
-function HomeRedirect() {
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.role === 'Operator') return <Navigate to="/operator" replace />;
-  if (user.role === 'Delivery_Agent') return <Navigate to="/delivery" replace />;
-  return <Navigate to="/customer/orders" replace />;
-}
-
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-slate-100 text-slate-900">
+        <div className="min-h-screen bg-[#FFFFFF] text-[#14161F]">
           <Navbar />
           <Routes>
-            <Route path="/" element={<HomeRedirect />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 

@@ -1,17 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  Printer,
-  FileText,
-  Ruler,
-  Truck,
-  Eye,
-  EyeOff,
-  Loader2,
-} from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { HeroClaySculpture } from './LandingPage';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -50,112 +42,80 @@ export default function Login() {
   };
 
   return (
-    <div className="bg-white text-[#0F172A] font-sans antialiased min-h-screen flex flex-col lg:flex-row">
-      {/* Left Panel: Architectural Print Studio (45% on desktop) */}
-      <section
-        style={{
-          backgroundColor: '#F8FAFC',
-          backgroundImage:
-            'linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px), linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-        }}
-        className="w-full lg:w-[45%] border-b lg:border-b-0 lg:border-r border-[#E2E8F0] p-8 sm:p-12 lg:p-14 flex flex-col justify-between min-h-[360px] lg:min-h-screen"
-      >
-        {/* Top: Blue Logo Mark */}
-        <Link to="/login" className="flex items-center gap-3 w-fit">
-          <div className="w-9 h-9 rounded-lg bg-[#2563EB] flex items-center justify-center shadow-xs text-white">
-            <Printer className="w-5 h-5" />
-          </div>
-          <span className="font-display text-xl font-bold tracking-tight text-[#0F172A]">
-            InkDrop
+    <div className="bg-[#F3F4F6] text-[#181A20] min-h-[calc(100vh-92px)] flex flex-col lg:flex-row">
+      {/* Left Panel: Ink & CMYK Studio Showcase */}
+      <section className="relative w-full lg:w-[48%] bg-[#F8FAFC] border-b-[2.5px] lg:border-b-0 lg:border-r-[2.5px] border-[#181A20] p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-hidden">
+        {/* Decorative CMYK Ink Dots */}
+        <span
+          aria-hidden="true"
+          className="hidden sm:block absolute top-10 left-10 w-4 h-4 rounded-full bg-[#2D68FE] border border-[#181A20]"
+        />
+        <span
+          aria-hidden="true"
+          className="hidden sm:block absolute top-16 left-16 w-2.5 h-2.5 rounded-full bg-[#EC4899]"
+        />
+        <span
+          aria-hidden="true"
+          className="hidden sm:block absolute bottom-12 right-12 w-4 h-4 rounded-full bg-[#FFB800] border border-[#181A20]"
+        />
+        <span
+          aria-hidden="true"
+          className="hidden sm:block absolute bottom-18 right-18 w-2.5 h-2.5 rounded-full bg-[#06B6D4]"
+        />
+
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] mb-5">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#2D68FE]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#FFB800]" />
+          <span className="text-[12px] font-extrabold tracking-wider uppercase text-[#181A20]">
+            INKDROP PRINT STUDIO
           </span>
-        </Link>
-
-        {/* Centerpiece: Headline & 3 Minimal Bullet Rows */}
-        <div className="my-10 lg:my-0 max-w-md">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] leading-[1.18] mb-8">
-            Precision commercial printing, delivered to your door.
-          </h1>
-
-          <ul className="space-y-4">
-            <li className="flex items-start gap-3.5">
-              <div className="w-7 h-7 rounded-md bg-[#2563EB]/10 flex items-center justify-center shrink-0 mt-0.5 text-[#2563EB]">
-                <FileText className="w-4 h-4" />
-              </div>
-              <span className="text-sm sm:text-[15px] text-[#334155] font-medium leading-snug pt-0.5">
-                Instant PDF page detection &amp; live EGP pricing
-              </span>
-            </li>
-
-            <li className="flex items-start gap-3.5">
-              <div className="w-7 h-7 rounded-md bg-[#2563EB]/10 flex items-center justify-center shrink-0 mt-0.5 text-[#2563EB]">
-                <Ruler className="w-4 h-4" />
-              </div>
-              <span className="text-sm sm:text-[15px] text-[#334155] font-medium leading-snug pt-0.5">
-                Full A0 to A6 formats, custom dimensions &amp; binding
-              </span>
-            </li>
-
-            <li className="flex items-start gap-3.5">
-              <div className="w-7 h-7 rounded-md bg-[#2563EB]/10 flex items-center justify-center shrink-0 mt-0.5 text-[#2563EB]">
-                <Truck className="w-4 h-4" />
-              </div>
-              <span className="text-sm sm:text-[15px] text-[#334155] font-medium leading-snug pt-0.5">
-                Real-time print queue &amp; courier delivery tracking
-              </span>
-            </li>
-          </ul>
         </div>
 
-        {/* Bottom: Subtle Studio Spec Tag */}
-        <div className="pt-6 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
-          <span>ISO 216 &amp; Custom Architectural Formats</span>
-          <span>Egypt Courier Network</span>
-        </div>
+        <HeroClaySculpture compact />
+
+        <h1 className="font-display text-[32px] sm:text-[38px] font-extrabold tracking-tight text-[#181A20] mt-4 max-w-md leading-tight">
+          Print smarter. Delivered fast.
+        </h1>
+        <p className="mt-2 text-[16px] text-[#525866] font-semibold max-w-sm">
+          Sign in to upload documents, monitor press status, or manage deliveries.
+        </p>
       </section>
 
-      {/* Right Panel: Pure White Canvas (55% on desktop) */}
-      <main className="w-full lg:w-[55%] bg-[#FFFFFF] flex flex-col justify-between p-6 sm:p-10 lg:p-12 min-h-[540px] lg:min-h-screen">
-        {/* Top-Right Navigation Links */}
-        <header className="w-full flex justify-end items-center gap-6">
-          <Link
-            to="/login"
-            className="text-sm font-semibold text-[#2563EB] border-b-2 border-[#2563EB] pb-1 transition-colors"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/register"
-            className="text-sm font-medium text-[#64748B] hover:text-[#0F172A] pb-1 transition-colors"
-          >
-            Get Started
-          </Link>
-        </header>
+      {/* Right Panel: Ink-Outlined Login Card */}
+      <main className="w-full lg:w-[52%] bg-[#F3F4F6] flex flex-col justify-center p-6 sm:p-12 lg:p-16">
+        <div className="relative w-full max-w-[450px] mx-auto bg-white rounded-3xl border-[2.5px] border-[#181A20] shadow-[8px_8px_0px_#181A20] p-7 sm:p-10">
+          {/* CMYK Corner Dots */}
+          <span
+            aria-hidden="true"
+            className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#EC4899] border-2 border-[#181A20]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -top-5 right-5 w-3 h-3 rounded-full bg-[#FFB800]"
+          />
 
-        {/* Centered Form (max-width 400px) */}
-        <div className="w-full max-w-[400px] mx-auto my-auto py-8">
           <div className="mb-7">
-            <h2 className="font-display text-[24px] font-bold tracking-tight text-[#0F172A] mb-1.5">
-              Sign in to InkDrop
+            <h2 className="font-display text-[34px] font-extrabold tracking-tight text-[#181A20] mb-1.5">
+              Log in
             </h2>
-            <p className="text-sm text-[#64748B]">
-              Enter your account credentials to continue.
+            <p className="text-[16px] text-[#525866] font-semibold">
+              Enter your credentials to open InkDrop.
             </p>
           </div>
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[13px] flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            <div className="mb-6 p-4 rounded-2xl bg-red-50 border-2 border-[#181A20] shadow-[4px_4px_0px_#EF4444] text-red-700 text-[15px] font-extrabold flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email Address */}
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="block text-[15px] font-extrabold text-[#181A20] mb-2"
               >
                 Email Address
               </label>
@@ -168,15 +128,14 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="kareem@example.com"
-                className="w-full h-10 px-3.5 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+                className="ink-input w-full h-12 px-4 text-[16px] font-bold text-[#181A20] placeholder:text-[#525866]/60"
               />
             </div>
 
-            {/* Password */}
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="block text-[15px] font-extrabold text-[#181A20] mb-2"
               >
                 Password
               </label>
@@ -190,65 +149,52 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full h-10 pl-3.5 pr-10 bg-white border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+                  className="ink-input w-full h-12 pl-4 pr-12 text-[16px] font-bold text-[#181A20] placeholder:text-[#525866]/60"
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer"
+                  className="absolute inset-y-0 right-0 px-4 flex items-center text-[#525866] hover:text-[#181A20] cursor-pointer"
                 >
                   {showPassword ? (
-                    <EyeOff className="w-[18px] h-[18px]" />
+                    <EyeOff className="w-5 h-5" />
                   ) : (
-                    <Eye className="w-[18px] h-[18px]" />
+                    <Eye className="w-5 h-5" />
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Submit Button */}
-            <div className="pt-1">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full h-11 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold rounded-lg transition-all duration-150 active:scale-[0.99] flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Sign In</span>
-                    <span aria-hidden="true">→</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="ink-btn-primary w-full py-3.5 mt-2 text-[16px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign in</span>
+                  <ArrowRight className="w-5 h-5" />
+                </>
+              )}
+            </button>
           </form>
 
-          {/* Bottom Link */}
-          <div className="mt-6 pt-6 border-t border-[#E2E8F0] text-center">
-            <p className="text-sm text-[#64748B]">
-              Don&apos;t have an account?
-              <Link
-                to="/register"
-                className="font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors ml-1"
-              >
-                Create an account
-              </Link>
-            </p>
-          </div>
-        </div>
-
-        {/* Footer Copyright */}
-        <footer className="w-full text-center lg:text-right">
-          <p className="text-xs text-[#94A3B8]">
-            © 2026 InkDrop Egypt. All rights reserved.
+          <p className="mt-8 text-center text-[15px] text-[#525866] font-semibold">
+            Don&apos;t have an account?
+            <Link
+              to="/register"
+              className="font-extrabold text-[#2D68FE] hover:underline ml-1.5"
+            >
+              Sign up
+            </Link>
           </p>
-        </footer>
+        </div>
       </main>
     </div>
   );
