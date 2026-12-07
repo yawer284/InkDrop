@@ -1,5 +1,15 @@
+import hashlib
+import hmac
+from django.conf import settings
 from rest_framework import serializers
 from .models import Configurations, Documents, Orders, OrderItem, Payment
+
+
+def get_order_delivery_pin(order):
+    msg = f"inkdrop-pod-{order.order_id}-{order.customer_id}-{order.total_amount}".encode('utf-8')
+    digest = hmac.new(settings.SECRET_KEY.encode('utf-8'), msg, hashlib.sha256).hexdigest()
+    pin_num = int(digest[:8], 16) % 9000 + 1000
+    return str(pin_num)
 
 
 class ConfigurationSerializer(serializers.ModelSerializer):
@@ -44,6 +54,7 @@ class OrderSerializer(serializers.ModelSerializer):
     delivery_agent_name = serializers.CharField(source='delivery_agent.full_name', read_only=True, default=None)
     items = serializers.SerializerMethodField()
     payment = PaymentSerializer(read_only=True)
+    delivery_pin = serializers.SerializerMethodField()
 
     class Meta:
         model = Orders
@@ -51,9 +62,20 @@ class OrderSerializer(serializers.ModelSerializer):
             'order_id', 'customer', 'customer_name', 'customer_phone',
             'operator', 'operator_name', 'delivery_agent', 'delivery_agent_name',
             'order_date', 'order_status', 'delivery_address', 'total_amount',
-            'items', 'payment'
+            'items', 'payment', 'delivery_pin'
         ]
 
     def get_items(self, obj):
         qs = obj.items.all() if hasattr(obj, 'items') else obj.orderitem_set.all()
         return OrderItemDetailSerializer(qs, many=True, context=self.context).data
+
+    def get_delivery_pin(self, obj):
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if not user or getattr(user, 'role', None) != 'Customer':
+            return None
+        if obj.customer_id != getattr(user, 'user_id', None):
+            return None
+        if obj.order_status == 'Out_for_Delivery':
+            return get_order_delivery_pin(obj)
+        return None

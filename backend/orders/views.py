@@ -1,6 +1,6 @@
 import os
 import uuid
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.db import transaction
 from pypdf import PdfReader
@@ -10,7 +10,76 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from accounts.models import Users
 from .models import Configurations, Documents, Orders, OrderItem, Payment
-from .serializers import ConfigurationSerializer, DocumentSerializer, OrderSerializer
+from .serializers import (
+    ConfigurationSerializer,
+    DocumentSerializer,
+    OrderSerializer,
+    get_order_delivery_pin,
+)
+
+VALID_PAPER_SIZES = {'A0', 'A1', 'A2', 'A3', 'A4', 'A5'}
+VALID_COLOR_MODES = {'Black_White', 'Color'}
+VALID_LAYOUTS = {'Single_Sided', 'Double_Sided'}
+VALID_BINDINGS = {'None', 'Spiral', 'Thermal', 'Hardcover'}
+
+
+def normalize_spec_values(paper_size, color_mode, layout, binding_type):
+    size = str(paper_size or 'A4').strip().upper()
+    if size not in VALID_PAPER_SIZES:
+        size = 'A4'
+
+    raw_color = str(color_mode or 'Black_White').strip().lower()
+    color = 'Color' if 'color' in raw_color else 'Black_White'
+
+    raw_layout = str(layout or 'Single_Sided').strip().lower()
+    layout_val = 'Double_Sided' if 'double' in raw_layout else 'Single_Sided'
+
+    raw_binding = str(binding_type or 'None').strip().lower()
+    if 'spiral' in raw_binding:
+        binding = 'Spiral'
+    elif 'thermal' in raw_binding:
+        binding = 'Thermal'
+    elif 'hard' in raw_binding:
+        binding = 'Hardcover'
+    else:
+        binding = 'None'
+
+    # Large format sheets (A0-A2) print single-sided without binding
+    if size in {'A0', 'A1', 'A2'}:
+        layout_val = 'Single_Sided'
+        binding = 'None'
+
+    return size, color, layout_val, binding
+
+
+def compute_price_per_page(paper_size, color_mode, layout, binding_type):
+    base_rates = {
+        ('A5', 'Black_White'): Decimal('0.75'),
+        ('A5', 'Color'): Decimal('3.50'),
+        ('A4', 'Black_White'): Decimal('1.00'),
+        ('A4', 'Color'): Decimal('4.50'),
+        ('A3', 'Black_White'): Decimal('2.50'),
+        ('A3', 'Color'): Decimal('10.00'),
+        ('A2', 'Black_White'): Decimal('6.00'),
+        ('A2', 'Color'): Decimal('15.00'),
+        ('A1', 'Black_White'): Decimal('10.00'),
+        ('A1', 'Color'): Decimal('25.00'),
+        ('A0', 'Black_White'): Decimal('18.00'),
+        ('A0', 'Color'): Decimal('40.00'),
+    }
+    price = base_rates.get((paper_size, color_mode), Decimal('1.00'))
+
+    if layout == 'Double_Sided':
+        price = price * Decimal('1.40')
+
+    binding_addons = {
+        'None': Decimal('0.00'),
+        'Spiral': Decimal('0.50'),
+        'Thermal': Decimal('0.50'),
+        'Hardcover': Decimal('1.50'),
+    }
+    price += binding_addons.get(binding_type, Decimal('0.00'))
+    return price.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
 
 class ConfigurationListView(APIView):
@@ -105,11 +174,44 @@ class OrderListCreateView(APIView):
 
         for item in items_data:
             doc = Documents.objects.filter(document_id=item.get('document_id')).first()
-            config = Configurations.objects.filter(config_id=item.get('config_id')).first()
             copies = int(item.get('copies', 1))
 
-            if not doc or not config or copies < 1:
-                return Response({'error': 'Invalid document, configuration, or copies count'}, status=status.HTTP_400_BAD_REQUEST)
+            if not doc or copies < 1:
+                return Response({'error': 'Invalid document or copies count'}, status=status.HTTP_400_BAD_REQUEST)
+
+            has_explicit_specs = any(
+                item.get(k) is not None
+                for k in ('paper_size', 'color_mode', 'layout', 'binding_type')
+            )
+
+            if has_explicit_specs:
+                size, color, layout_val, binding = normalize_spec_values(
+                    item.get('paper_size'),
+                    item.get('color_mode'),
+                    item.get('layout'),
+                    item.get('binding_type'),
+                )
+                config = Configurations.objects.filter(
+                    paper_size=size,
+                    color_mode=color,
+                    layout=layout_val,
+                    binding_type=binding,
+                ).first()
+
+                if not config:
+                    unit_price = compute_price_per_page(size, color, layout_val, binding)
+                    config = Configurations.objects.create(
+                        paper_size=size,
+                        color_mode=color,
+                        layout=layout_val,
+                        binding_type=binding,
+                        price_per_page=unit_price,
+                    )
+            else:
+                config = Configurations.objects.filter(config_id=item.get('config_id')).first()
+
+            if not config:
+                return Response({'error': 'Invalid print configuration'}, status=status.HTTP_400_BAD_REQUEST)
 
             subtotal = Decimal(doc.page_count) * config.price_per_page * Decimal(copies)
             total_amount += subtotal
@@ -176,6 +278,20 @@ class UpdateOrderStatusView(APIView):
         allowed_statuses = ['Pending', 'Processing', 'Printing', 'Out_for_Delivery', 'Delivered', 'Cancelled']
         if new_status not in allowed_statuses:
             return Response({'error': f"Status must be one of: {', '.join(allowed_statuses)}"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if new_status == 'Delivered':
+            submitted_pin = str(request.data.get('delivery_pin', '')).strip()
+            expected_pin = get_order_delivery_pin(order)
+            if not submitted_pin:
+                return Response(
+                    {'error': 'Customer 4-digit Delivery PIN is required to confirm delivery.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            if submitted_pin != expected_pin:
+                return Response(
+                    {'error': 'Incorrect Delivery PIN. Ask the customer for the 4-digit code shown on their order.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
 
         if request.user.role == 'Operator' and not order.operator:
             order.operator = request.user
