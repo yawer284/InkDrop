@@ -14,15 +14,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Users
-        fields = ['email', 'full_name', 'password', 'phone_number', 'role']
-
-    def validate_role(self, value):
-        allowed_roles = ['Customer', 'Operator', 'Delivery_Agent']
-        if value not in allowed_roles:
-            raise serializers.ValidationError(f"Role must be one of: {', '.join(allowed_roles)}")
-        return value
+        fields = ['email', 'full_name', 'password', 'phone_number']
 
     def create(self, validated_data):
         raw_password = validated_data.pop('password')
         validated_data['password_hash'] = make_password(raw_password)
+        validated_data['role'] = 'Customer'
         return Users.objects.create(**validated_data)

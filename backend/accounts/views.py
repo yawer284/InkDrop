@@ -9,11 +9,7 @@ from .serializers import RegisterSerializer, UserSerializer
 
 class RegisterView(APIView):
     def post(self, request):
-        data = request.data.copy()
-        if 'role' not in data or not data['role']:
-            data['role'] = 'Customer'
-
-        serializer = RegisterSerializer(data=data)
+        serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
             token = Signer().sign(str(user.user_id))
