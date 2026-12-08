@@ -31,11 +31,15 @@ export default function Login() {
       loginUser(res.data.token, res.data.user);
       redirectByRole(res.data.user.role);
     } catch (err) {
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.detail ||
-          'Invalid email or password.'
-      );
+      if (!err.response) {
+        setError('Cannot connect to server. Make sure Django backend is running.');
+      } else {
+        setError(
+          err.response?.data?.error ||
+            err.response?.data?.detail ||
+            'Invalid email or password.'
+        );
+      }
     } finally {
       setLoading(false);
     }

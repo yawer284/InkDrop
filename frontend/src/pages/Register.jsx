@@ -2,10 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
-  Printer,
-  Truck,
-  User,
-  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
@@ -15,34 +11,12 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { HeroClaySculpture } from './LandingPage';
 
-const ROLES = [
-  {
-    value: 'Customer',
-    label: 'Customer',
-    desc: 'Order prints & track delivery',
-    icon: User,
-  },
-  {
-    value: 'Operator',
-    label: 'Print Operator',
-    desc: 'Manage print production queue',
-    icon: Printer,
-  },
-  {
-    value: 'Delivery_Agent',
-    label: 'Delivery Agent',
-    desc: 'Deliver & verify 4-digit PIN',
-    icon: Truck,
-  },
-];
-
 export default function Register() {
   const [formData, setFormData] = useState({
     full_name: '',
     email: '',
     phone_number: '',
     password: '',
-    role: 'Customer',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -61,13 +35,12 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const res = await api.post('/accounts/register/', formData);
+      const res = await api.post('/accounts/register/', {
+        ...formData,
+        role: 'Customer',
+      });
       loginUser(res.data.token, res.data.user);
-
-      const role = res.data.user.role;
-      if (role === 'Operator') navigate('/operator');
-      else if (role === 'Delivery_Agent') navigate('/delivery');
-      else navigate('/customer/new-order');
+      navigate('/customer/new-order');
     } catch (err) {
       const errData = err.response?.data;
       const msg =
@@ -103,7 +76,7 @@ export default function Register() {
           <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]" />
           <span className="w-2.5 h-2.5 rounded-full bg-[#FFB800]" />
           <span className="text-[12px] font-extrabold tracking-wider uppercase text-[#181A20]">
-            INKDROP STUDIO WORKSPACE
+            INKDROP CUSTOMER PORTAL
           </span>
         </div>
 
@@ -113,13 +86,13 @@ export default function Register() {
           Start printing in seconds.
         </h1>
         <p className="mt-2 text-[16px] text-[#525866] font-semibold max-w-sm">
-          Join customers, press operators, and couriers on one connected print floor.
+          Upload your PDFs, customize paper &amp; binding, and get fast doorstep delivery.
         </p>
       </section>
 
       {/* Right Panel: Ink-Outlined Registration Card */}
       <section className="w-full lg:w-[55%] bg-[#F3F4F6] flex flex-col justify-center p-6 sm:p-12">
-        <div className="relative w-full max-w-[500px] mx-auto bg-white rounded-3xl border-[2.5px] border-[#181A20] shadow-[8px_8px_0px_#181A20] p-7 sm:p-9">
+        <div className="relative w-full max-w-[480px] mx-auto bg-white rounded-3xl border-[2.5px] border-[#181A20] shadow-[8px_8px_0px_#181A20] p-7 sm:p-9">
           {/* CMYK Corner Dots */}
           <span
             aria-hidden="true"
@@ -134,7 +107,7 @@ export default function Register() {
             Create account
           </h2>
           <p className="mt-1 text-[16px] text-[#525866] font-semibold">
-            Choose your role to get started.
+            Sign up as a customer to place and track print orders.
           </p>
 
           {error && (
@@ -144,58 +117,7 @@ export default function Register() {
             </div>
           )}
 
-          {/* Role Selector */}
-          <div className="mt-5">
-            <div
-              role="radiogroup"
-              aria-label="Workspace Role"
-              className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-            >
-              {ROLES.map((item) => {
-                const RoleIcon = item.icon;
-                const selected = formData.role === item.value;
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, role: item.value }))
-                    }
-                    className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                      selected
-                        ? 'bg-[#EEF3FF] border-[#181A20] shadow-[3px_3px_0px_#2D68FE]'
-                        : 'bg-white border-[#181A20]/25 hover:border-[#181A20]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className={`w-9 h-9 rounded-xl border border-[#181A20] flex items-center justify-center ${
-                          selected
-                            ? 'bg-[#2D68FE] text-white'
-                            : 'bg-[#F3F4F6] text-[#181A20]'
-                        }`}
-                      >
-                        <RoleIcon className="w-4 h-4" />
-                      </span>
-                      {selected && (
-                        <CheckCircle2 className="w-5 h-5 text-[#2D68FE]" />
-                      )}
-                    </div>
-                    <div className="text-[14px] font-extrabold text-[#181A20]">
-                      {item.label}
-                    </div>
-                    <div className="text-[12px] text-[#525866] font-semibold leading-snug mt-0.5">
-                      {item.desc}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="full-name"

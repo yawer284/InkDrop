@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -13,15 +14,16 @@ import {
   Zap,
   CreditCard,
   Banknote,
-  Maximize2,
-  Palette,
-  Layers,
-  BookOpen,
-  Compass,
   UserCheck,
   Receipt,
+  ChevronDown,
+  Calendar,
+  Hash,
+  X,
+  Printer,
 } from 'lucide-react';
 import api from '../api/axios';
+import InkDropLogo from '../components/InkDropLogo';
 
 const ISO_DIMENSIONS_CM = {
   A0: '84.1 × 118.9 cm',
@@ -87,8 +89,8 @@ function getPaymentBrand(rawMethod) {
 }
 
 function PendingStageIcon({ active, completed }) {
-  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#94A3B8';
-  const fillSoft = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F1F5F9';
+  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#181A20';
+  const fillSoft = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
     <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
@@ -143,8 +145,8 @@ function PendingStageIcon({ active, completed }) {
 }
 
 function PrintingStageIcon({ active, completed }) {
-  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#94A3B8';
-  const bodyFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F1F5F9';
+  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#181A20';
+  const bodyFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
     <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
@@ -192,8 +194,8 @@ function PrintingStageIcon({ active, completed }) {
 }
 
 function ReadyStageIcon({ active, completed }) {
-  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#94A3B8';
-  const boxFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F1F5F9';
+  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#181A20';
+  const boxFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
     <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
@@ -214,7 +216,7 @@ function ReadyStageIcon({ active, completed }) {
           cx="45"
           cy="45"
           r="9"
-          fill={completed ? '#059669' : active ? '#2D68FE' : '#CBD5E1'}
+          fill={completed ? '#059669' : active ? '#2D68FE' : '#64748B'}
           stroke="#FFFFFF"
           strokeWidth="2"
         />
@@ -222,12 +224,12 @@ function ReadyStageIcon({ active, completed }) {
       </g>
       <path
         d="M14 11L15.4 14.6L19 16L15.4 17.4L14 21L12.6 17.4L9 16L12.6 14.6L14 11Z"
-        fill={active ? '#FFB800' : completed ? '#10B981' : '#CBD5E1'}
+        fill={active ? '#FFB800' : completed ? '#10B981' : '#64748B'}
         style={active ? { transformOrigin: '14px 16px', animation: 'sparkleTwinkleStage 1.6s ease-in-out infinite' } : undefined}
       />
       <path
         d="M50 9L51 11.5L53.5 12.5L51 13.5L50 16L49 13.5L46.5 12.5L49 11.5L50 9Z"
-        fill={active ? '#2D68FE' : completed ? '#10B981' : '#CBD5E1'}
+        fill={active ? '#2D68FE' : completed ? '#10B981' : '#64748B'}
         style={active ? { transformOrigin: '50px 12.5px', animation: 'sparkleTwinkleStage 1.6s ease-in-out 0.5s infinite' } : undefined}
       />
     </svg>
@@ -235,8 +237,8 @@ function ReadyStageIcon({ active, completed }) {
 }
 
 function MotorcycleStageIcon({ active, completed }) {
-  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#94A3B8';
-  const accent = completed ? '#10B981' : active ? '#FFB800' : '#CBD5E1';
+  const stroke = completed ? '#059669' : active ? '#2D68FE' : '#181A20';
+  const accent = completed ? '#10B981' : active ? '#FFB800' : '#E2E8F0';
 
   return (
     <svg viewBox="0 0 68 64" className="w-12 h-11 overflow-visible" fill="none">
@@ -255,7 +257,7 @@ function MotorcycleStageIcon({ active, completed }) {
         <path d="M17 38H36L43 24M40 24H46" stroke={stroke} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
         <path
           d="M20 34H34L39 39H23L20 34Z"
-          fill={completed ? '#D1FAE5' : active ? '#DBEAFE' : '#E2E8F0'}
+          fill={completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6'}
           stroke={stroke}
           strokeWidth="2.2"
           strokeLinejoin="round"
@@ -278,10 +280,10 @@ function MotorcycleStageIcon({ active, completed }) {
 
 function DeliveredHandsStageIcon({ active, completed }) {
   const isLit = active || completed;
-  const handStroke = isLit ? '#059669' : '#94A3B8';
-  const courierSleeve = isLit ? '#2D68FE' : '#CBD5E1';
-  const customerSleeve = isLit ? '#10B981' : '#E2E8F0';
-  const parcelFill = isLit ? '#FFB800' : '#F1F5F9';
+  const handStroke = isLit ? '#059669' : '#181A20';
+  const courierSleeve = isLit ? '#2D68FE' : '#94A3B8';
+  const customerSleeve = isLit ? '#10B981' : '#CBD5E1';
+  const parcelFill = isLit ? '#FFB800' : '#F3F4F6';
 
   return (
     <svg viewBox="0 0 68 64" className="w-12 h-11 overflow-visible" fill="none">
@@ -295,8 +297,8 @@ function DeliveredHandsStageIcon({ active, completed }) {
           strokeLinejoin="round"
         />
         <rect x="24" y="16" width="20" height="17" rx="4" fill={parcelFill} stroke={handStroke} strokeWidth="2.4" />
-        <line x1="34" y1="16" x2="34" y2="33" stroke="#FFFFFF" strokeWidth="2.4" />
-        <line x1="24" y1="24.5" x2="44" y2="24.5" stroke="#FFFFFF" strokeWidth="2.2" />
+        <line x1="34" y1="16" x2="34" y2="33" stroke={isLit ? '#FFFFFF' : handStroke} strokeWidth="2.2" />
+        <line x1="24" y1="24.5" x2="44" y2="24.5" stroke={isLit ? '#FFFFFF' : handStroke} strokeWidth="2.2" />
       </g>
       <g style={isLit ? { animation: 'customerHandReceive 2.4s ease-in-out infinite' } : undefined}>
         <rect x="52" y="37" width="11" height="11" rx="3" fill={customerSleeve} />
@@ -402,6 +404,20 @@ function formatOrderDate(dateStr, prefix = 'Placed') {
   return `${prefix} ${formatted}`;
 }
 
+function formatInvoiceDate(dateStr) {
+  if (!dateStr) return 'N/A';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return String(dateStr);
+
+  return date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 function parseItemDetails(item) {
   const doc = item.document || {};
   const cfg = item.configuration || item.config || item;
@@ -442,11 +458,13 @@ function parseItemDetails(item) {
       : rawBinding;
 
   const subtotalNum = Number(item.subtotal || 0);
+  const totalSheets = pageCount * copies;
 
   return {
     fileName,
     pageCount,
     copies,
+    totalSheets,
     paperSize,
     dimensions,
     orientation,
@@ -460,12 +478,369 @@ function parseItemDetails(item) {
   };
 }
 
+function OrderInvoiceModal({ order, onClose }) {
+  useEffect(() => {
+    if (!order) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [order, onClose]);
+
+  if (!order) return null;
+
+  const id = getOrderId(order);
+  const normalized = normStatus(order.order_status || order.status);
+  const activeStageMeta =
+    ORDER_STEPS[getStepIndex(normalized)] || ORDER_STEPS[0];
+
+  const rawItems = order.items || order.order_items || [];
+  const parsedItems = rawItems.map(parseItemDetails);
+
+  const itemsSubtotal = parsedItems.reduce(
+    (acc, it) => acc + it.subtotalNum,
+    0
+  );
+  const totalAmount = Number(order.total_amount || 0);
+  const deliveryFee = Math.max(0, totalAmount - itemsSubtotal);
+
+  const paymentMethod =
+    order.payment?.payment_method ||
+    order.payment_method ||
+    'Cash_on_Delivery';
+  const paymentBrand = getPaymentBrand(paymentMethod);
+  const rawPayStatus = String(
+    order.payment?.payment_status || order.payment_status || ''
+  );
+
+  const customerName =
+    order.customer_name ||
+    order.user_name ||
+    order.customer?.full_name ||
+    order.customer?.username ||
+    'Valued Customer';
+
+  return createPortal(
+    <div
+      id="inkdrop-invoice-portal"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Official Invoice #INV-ORD-${id}`}
+      className="fixed inset-0 z-50 bg-[#181A20]/65 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+    >
+      <div
+        id="inkdrop-invoice-sheet"
+        onClick={(e) => e.stopPropagation()}
+        style={{ animation: 'invoiceModalPop 0.2s ease-out forwards' }}
+        className="relative w-full max-w-[840px] max-h-[92vh] overflow-y-auto bg-white border-2 border-[#181A20] shadow-[10px_10px_0px_#181A20] text-[#181A20]"
+      >
+        {/* Top Floating Modal Controls (Hidden on Print) */}
+        <div className="no-print px-6 py-3 bg-[#181A20] text-white flex items-center justify-between">
+          <span className="text-[12px] font-extrabold uppercase tracking-widest">
+            Official Commercial Invoice Preview
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-3.5 py-1.5 rounded-lg bg-[#2D68FE] hover:bg-[#1D54E8] text-white text-[13px] font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Print Invoice</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close invoice"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </div>
+        </div>
+
+        {/* Corporate Invoice Document Body */}
+        <div className="p-6 sm:p-10 space-y-6 bg-white">
+          {/* 1. Corporate Header: Logo & Studio Info (Left) + INVOICE Title & Metadata (Right) */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b-2 border-[#181A20]">
+            <div className="space-y-2">
+              <InkDropLogo size="md" />
+              <div className="text-[13px] font-semibold text-[#525866] leading-relaxed">
+                <p className="font-extrabold text-[#181A20]">
+                  InkDrop Commercial Print Studio
+                </p>
+                <p>Sheikh Zayed City, Giza, Egypt</p>
+                <p>support@inkdrop.studio • Daily 9:00 AM – 11:00 PM</p>
+              </div>
+            </div>
+
+            <div className="sm:text-right space-y-2">
+              <h2 className="font-display text-[36px] sm:text-[42px] font-extrabold tracking-tight leading-none text-[#181A20]">
+                INVOICE
+              </h2>
+              <div className="text-[13px] space-y-1 pt-1">
+                <p className="font-bold text-[#525866]">
+                  Invoice No:{' '}
+                  <span className="font-extrabold text-[#181A20] tabular-nums">
+                    #INV-ORD-{id}
+                  </span>
+                </p>
+                <p className="font-bold text-[#525866]">
+                  Issue Date:{' '}
+                  <span className="font-extrabold text-[#181A20]">
+                    {formatInvoiceDate(order.order_date)}
+                  </span>
+                </p>
+                <p className="font-bold text-[#525866]">
+                  Order Status:{' '}
+                  <span className="font-extrabold text-[#2D68FE]">
+                    {normalized === 'cancelled'
+                      ? 'Cancelled'
+                      : activeStageMeta.label}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Two-Column Corporate Billing & Payment Details */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-2 text-[13px]">
+            <div className="space-y-1.5">
+              <h3 className="text-[12px] font-extrabold uppercase tracking-wider text-[#525866] border-b border-[#181A20]/20 pb-1">
+                Payment &amp; Fulfillment Method
+              </h3>
+              <p className="font-extrabold text-[15px] text-[#181A20]">
+                {paymentBrand.label}
+              </p>
+              <p className="font-semibold text-[#525866]">
+                {paymentBrand.sublabel}
+              </p>
+              <p className="font-bold text-[#181A20]">
+                Payment Status:{' '}
+                <span className="uppercase">
+                  {rawPayStatus
+                    ? rawPayStatus.replace(/_/g, ' ')
+                    : paymentBrand.isPrepaid
+                    ? 'Paid'
+                    : 'Pay on Delivery'}
+                </span>
+              </p>
+              {order.delivery_agent_name && (
+                <p className="font-bold text-[#181A20]">
+                  Assigned Courier: {order.delivery_agent_name}
+                </p>
+              )}
+              {order.delivery_pin && (
+                <p className="font-bold text-[#181A20]">
+                  Delivery PIN:{' '}
+                  <span className="font-extrabold tracking-widest tabular-nums">
+                    {order.delivery_pin}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5 sm:text-right">
+              <h3 className="text-[12px] font-extrabold uppercase tracking-wider text-[#525866] border-b border-[#181A20]/20 pb-1">
+                Billed To / Delivery Destination
+              </h3>
+              <p className="font-extrabold text-[15px] text-[#181A20]">
+                {customerName}
+              </p>
+              <p className="font-semibold text-[#181A20] leading-relaxed">
+                {order.delivery_address || 'Studio Pickup'}
+              </p>
+              <p className="font-bold text-[#525866]">
+                Order Reference: #ORD-{id}
+              </p>
+            </div>
+          </div>
+
+          {/* 3. Structured Corporate Invoice Table (Full Specifications + Totals) */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse border-[1.5px] border-[#181A20] text-left text-[13px]">
+              <thead>
+                <tr className="bg-[#F3F4F6] border-b-[1.5px] border-[#181A20] text-[#181A20] font-extrabold uppercase tracking-wider text-[12px]">
+                  <th className="py-3 px-3 border-r border-[#181A20] w-10 text-center">
+                    #
+                  </th>
+                  <th className="py-3 px-4 border-r border-[#181A20]">
+                    Document &amp; Print Specifications
+                  </th>
+                  <th className="py-3 px-3 border-r border-[#181A20] text-center whitespace-nowrap">
+                    Qty / Sheets
+                  </th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">
+                    Amount (EGP)
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {parsedItems.map((spec, idx) => (
+                  <tr
+                    key={rawItems[idx]?.order_item_id || rawItems[idx]?.id || idx}
+                    className="border-b border-[#181A20] align-top"
+                  >
+                    <td className="py-3.5 px-3 border-r border-[#181A20] text-center font-extrabold tabular-nums">
+                      {idx + 1}
+                    </td>
+
+                    <td className="py-3.5 px-4 border-r border-[#181A20] space-y-2">
+                      <p className="font-extrabold text-[14px] text-[#181A20]">
+                        {spec.fileName}
+                      </p>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-[12px] text-[#525866]">
+                        <p>
+                          <span className="font-bold text-[#181A20]">Size:</span>{' '}
+                          {spec.paperSize} ({spec.dimensions})
+                        </p>
+                        <p>
+                          <span className="font-bold text-[#181A20]">
+                            Orientation:
+                          </span>{' '}
+                          {spec.orientation}
+                        </p>
+                        <p>
+                          <span className="font-bold text-[#181A20]">
+                            Ink Mode:
+                          </span>{' '}
+                          {spec.colorLabel}
+                        </p>
+                        <p>
+                          <span className="font-bold text-[#181A20]">
+                            Print Sides:
+                          </span>{' '}
+                          {spec.layoutLabel}
+                        </p>
+                        <p className="col-span-2">
+                          <span className="font-bold text-[#181A20]">
+                            Finishing:
+                          </span>{' '}
+                          {spec.bindingLabel}
+                        </p>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-3 border-r border-[#181A20] text-center font-bold tabular-nums whitespace-nowrap">
+                      <p className="font-extrabold text-[#181A20]">
+                        {spec.copies} {spec.copies === 1 ? 'Copy' : 'Copies'}
+                      </p>
+                      <p className="text-[12px] text-[#525866]">
+                        {spec.pageCount}p × {spec.copies} = {spec.totalSheets}{' '}
+                        sheets
+                      </p>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right font-extrabold text-[14px] text-[#181A20] tabular-nums whitespace-nowrap">
+                      {spec.subtotal} EGP
+                    </td>
+                  </tr>
+                ))}
+
+                {/* Financial Totals Rows Integrated into the Corporate Table */}
+                <tr className="border-b border-[#181A20] bg-[#FAFBFC]">
+                  <td
+                    colSpan={3}
+                    className="py-2.5 px-4 border-r border-[#181A20] text-right font-extrabold text-[#525866]"
+                  >
+                    Prints Subtotal
+                  </td>
+                  <td className="py-2.5 px-4 text-right font-extrabold text-[#181A20] tabular-nums whitespace-nowrap">
+                    {itemsSubtotal.toFixed(2)} EGP
+                  </td>
+                </tr>
+
+                <tr className="border-b-[1.5px] border-[#181A20] bg-[#FAFBFC]">
+                  <td
+                    colSpan={3}
+                    className="py-2.5 px-4 border-r border-[#181A20] text-right font-extrabold text-[#525866]"
+                  >
+                    Courier Delivery Fee
+                  </td>
+                  <td className="py-2.5 px-4 text-right font-extrabold text-[#181A20] tabular-nums whitespace-nowrap">
+                    {deliveryFee > 0 ? `${deliveryFee.toFixed(2)} EGP` : '0.00 EGP (FREE)'}
+                  </td>
+                </tr>
+
+                <tr className="bg-[#F3F4F6] text-[15px]">
+                  <td
+                    colSpan={3}
+                    className="py-3 px-4 border-r border-[#181A20] text-right font-display font-extrabold uppercase tracking-wide text-[#181A20]"
+                  >
+                    Grand Total (EGP)
+                  </td>
+                  <td className="py-3 px-4 text-right font-display font-extrabold text-[17px] text-[#2D68FE] tabular-nums whitespace-nowrap">
+                    {totalAmount.toFixed(2)} EGP
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* 4. Corporate Footer: Terms & Conditions + Authorized Signature */}
+          <div className="pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-6 text-[12px] text-[#525866]">
+            <div className="space-y-1.5 max-w-[460px]">
+              <h4 className="font-extrabold uppercase tracking-wider text-[#181A20]">
+                Terms &amp; Conditions
+              </h4>
+              <ul className="list-disc pl-4 space-y-1 font-semibold leading-relaxed">
+                <li>
+                  All documents are produced according to customer-selected ISO dimensions, color mode, and finishing specs.
+                </li>
+                <li>
+                  Please confirm your 4-digit delivery PIN with the courier upon receiving your sealed print package.
+                </li>
+                <li>
+                  Keep invoice <span className="font-extrabold text-[#181A20]">#INV-ORD-{id}</span> for studio support or reprint requests.
+                </li>
+              </ul>
+            </div>
+
+            <div className="sm:text-right space-y-1 shrink-0">
+              <svg
+                viewBox="0 0 180 56"
+                fill="none"
+                className="w-36 h-12 sm:ml-auto text-[#181A20]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16 42 C 28 14, 42 10, 38 44 C 36 48, 52 24, 62 28 C 68 31, 64 42, 74 38 C 84 34, 94 22, 102 36 C 110 46, 126 18, 146 32 C 154 37, 162 34, 168 31"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M24 48 Q 92 43 158 46"
+                  stroke="#2D68FE"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <p className="font-extrabold text-[#181A20]">
+                Authorized Studio Signatory
+              </p>
+              <p className="font-semibold">InkDrop Commercial Print Studio</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
 
   const fetchOrders = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -574,6 +949,51 @@ export default function MyOrders() {
         @keyframes customerHandReceive {
           0%, 100% { transform: translateX(0px) translateY(0px); }
           50% { transform: translateX(-2.5px) translateY(-1px); }
+        }
+        @keyframes invoiceModalPop {
+          0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+          100% { opacity: 1; transform: translateY(0px) scale(1); }
+        }
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 12mm;
+          }
+          html,
+          body {
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          body > *:not(#inkdrop-invoice-portal) {
+            display: none !important;
+          }
+          #inkdrop-invoice-portal {
+            position: static !important;
+            inset: auto !important;
+            display: block !important;
+            width: 100% !important;
+            height: auto !important;
+            overflow: visible !important;
+            background: #ffffff !important;
+            padding: 0 !important;
+          }
+          #inkdrop-invoice-sheet {
+            position: static !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            overflow: visible !important;
+            border: 1.5px solid #181A20 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+          }
+          .no-print {
+            display: none !important;
+          }
         }
       `}</style>
 
@@ -686,6 +1106,10 @@ export default function MyOrders() {
                   (acc, it) => acc + it.subtotalNum,
                   0
                 );
+                const totalSheets = parsedItems.reduce(
+                  (acc, it) => acc + it.totalSheets,
+                  0
+                );
                 const totalAmount = Number(order.total_amount || 0);
                 const deliveryFee = Math.max(0, totalAmount - itemsSubtotal);
 
@@ -704,27 +1128,29 @@ export default function MyOrders() {
                     key={id}
                     className="relative bg-white rounded-3xl border-[2.5px] border-[#181A20] shadow-[7px_7px_0px_#181A20] overflow-visible transition-all"
                   >
-                    {/* CMYK Ink Splatter Accent Dot on Card Top-Right */}
+                    {/* CMYK Ink Splatter Accent Dots anchored cleanly on Card Top-Right */}
                     <span
                       aria-hidden="true"
                       style={{ backgroundColor: paymentBrand.dotColor }}
-                      className="absolute -top-3 -right-2.5 w-6 h-6 rounded-full border-2 border-[#181A20] z-20"
+                      className="absolute -top-2.5 right-4 w-5 h-5 rounded-full border-2 border-[#181A20] z-20"
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute -top-5 right-5 w-3 h-3 rounded-full bg-[#FFB800] z-20"
+                      className="absolute -top-2 right-11 w-3.5 h-3.5 rounded-full bg-[#FFB800] border border-[#181A20] z-20"
                     />
 
                     {/* 1. Order Header */}
                     <div className="px-6 py-5 border-b-2 border-[#181A20] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="px-3 py-1 rounded-xl bg-[#181A20] text-white font-display text-[20px] font-extrabold tabular-nums">
-                            #ORD-{id}
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#181A20] text-white font-display text-[19px] font-extrabold tabular-nums">
+                            <Hash className="w-4 h-4 text-[#FFB800]" />
+                            <span>ORD-{id}</span>
                           </span>
 
-                          <span className="px-3 py-1 rounded-full bg-[#F3F4F6] border border-[#181A20]/20 text-[14px] font-extrabold text-[#181A20]">
-                            {formatOrderDate(order.order_date)}
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] border-2 border-[#181A20] text-[14px] font-extrabold text-[#181A20]">
+                            <Calendar className="w-4 h-4 text-[#2D68FE]" />
+                            <span>{formatOrderDate(order.order_date)}</span>
                           </span>
 
                           {/* Brand-Colored Payment Method Pill */}
@@ -748,10 +1174,12 @@ export default function MyOrders() {
                         </div>
 
                         {order.delivery_address && (
-                          <p className="inline-flex items-center gap-2 text-[15px] text-[#181A20] font-bold">
-                            <MapPin className="w-4 h-4 text-[#2D68FE] shrink-0" />
+                          <div className="inline-flex items-center gap-2 text-[15px] text-[#181A20] font-bold">
+                            <span className="w-7 h-7 rounded-lg bg-[#EEF3FF] border border-[#181A20] text-[#2D68FE] flex items-center justify-center shrink-0">
+                              <MapPin className="w-4 h-4" />
+                            </span>
                             <span>{order.delivery_address}</span>
-                          </p>
+                          </div>
                         )}
                       </div>
 
@@ -778,13 +1206,18 @@ export default function MyOrders() {
                         {/* Live Stage Status Banner */}
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20]">
                           <div className="flex items-center gap-2.5">
-                            <span
-                              className={`w-3 h-3 rounded-full border border-[#181A20] ${
-                                isDelivered
-                                  ? 'bg-emerald-500'
-                                  : 'bg-[#2D68FE] animate-ping'
-                              }`}
-                            />
+                            <span className="relative flex h-3 w-3 shrink-0">
+                              {!isDelivered && (
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2D68FE] opacity-75" />
+                              )}
+                              <span
+                                className={`relative inline-flex rounded-full h-3 w-3 border border-[#181A20] ${
+                                  isDelivered
+                                    ? 'bg-emerald-500'
+                                    : 'bg-[#2D68FE]'
+                                }`}
+                              />
+                            </span>
                             <span className="text-[15px] font-extrabold text-[#181A20]">
                               {activeStageMeta.statusHeadline}
                             </span>
@@ -800,7 +1233,7 @@ export default function MyOrders() {
                           </span>
                         </div>
 
-                        {/* 5 Stages with Bespoke Animated Illustrations */}
+                        {/* 5 Stages */}
                         <div className="overflow-x-auto pb-1">
                           <div className="relative flex items-start justify-between min-w-[620px]">
                             {ORDER_STEPS.map((step, idx) => {
@@ -825,7 +1258,7 @@ export default function MyOrders() {
                                           ? isDelivered
                                             ? 'bg-emerald-500'
                                             : 'bg-[#2D68FE]'
-                                          : 'bg-[#181A20]/15'
+                                          : 'bg-[#181A20]/20'
                                       }`}
                                     />
                                   )}
@@ -838,7 +1271,7 @@ export default function MyOrders() {
                                           : 'bg-white border-2 border-[#181A20] shadow-[4px_4px_0px_#2D68FE] scale-105'
                                         : completed
                                         ? 'bg-emerald-50 border-2 border-[#181A20]'
-                                        : 'bg-white border-2 border-[#181A20]/25 opacity-75'
+                                        : 'bg-white border-2 border-[#181A20]'
                                     }`}
                                   >
                                     <StageIllustration
@@ -861,7 +1294,7 @@ export default function MyOrders() {
                                           : 'font-extrabold text-[#2D68FE]'
                                         : completed
                                         ? 'font-extrabold text-[#181A20]'
-                                        : 'font-bold text-[#525866]'
+                                        : 'font-extrabold text-[#181A20]/80'
                                     }`}
                                   >
                                     {step.label}
@@ -917,131 +1350,45 @@ export default function MyOrders() {
                       </div>
                     )}
 
-                    {/* 4. Clear, Structured Print Items & Specifications */}
-                    <div className="p-6 space-y-4">
-                      <h3 className="text-[14px] font-extrabold uppercase tracking-wider text-[#181A20]">
-                        Print Specifications ({parsedItems.length}{' '}
-                        {parsedItems.length === 1 ? 'Document' : 'Documents'})
-                      </h3>
+                    {/* 4. Collapsed Print Specifications Trigger Bar -> Opens Corporate Invoice Popup */}
+                    <div className="px-6 py-4 bg-white">
+                      <button
+                        type="button"
+                        onClick={() => setInvoiceOrder(order)}
+                        className="w-full p-4 rounded-2xl bg-[#F8FAFC] hover:bg-[#EEF3FF] border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] hover:shadow-[4px_4px_0px_#2D68FE] transition-all flex items-center justify-between gap-4 text-left cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-11 h-11 rounded-xl bg-[#2D68FE] text-white border-2 border-[#181A20] flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5" />
+                          </div>
 
-                      <div className="space-y-4">
-                        {parsedItems.map((spec, idx) => (
-                          <div
-                            key={rawItems[idx]?.order_item_id || rawItems[idx]?.id || idx}
-                            className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border-2 border-[#181A20] space-y-4"
-                          >
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                              <div className="flex items-center gap-3.5 min-w-0">
-                                <div className="w-12 h-12 rounded-2xl bg-[#2D68FE] text-white border-2 border-[#181A20] flex items-center justify-center shrink-0">
-                                  <FileText className="w-6 h-6" />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="text-[17px] font-extrabold text-[#181A20] truncate">
-                                    {spec.fileName}
-                                  </p>
-                                  <p className="text-[14px] font-bold text-[#525866] mt-0.5">
-                                    {spec.pageCount}{' '}
-                                    {spec.pageCount === 1 ? 'Page' : 'Pages'} ×{' '}
-                                    <span className="text-[#2D68FE] font-extrabold">
-                                      {spec.copies}{' '}
-                                      {spec.copies === 1 ? 'Copy' : 'Copies'}
-                                    </span>{' '}
-                                    = {spec.pageCount * spec.copies} Total Sheets
-                                  </p>
-                                </div>
-                              </div>
-
-                              <span className="px-3.5 py-1.5 rounded-xl bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] font-display text-[17px] font-extrabold text-[#181A20] tabular-nums self-start sm:self-center">
-                                {spec.subtotal} EGP
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[15px] font-extrabold uppercase tracking-wider text-[#181A20]">
+                                Print Specifications
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#181A20] text-[12px] font-extrabold text-[#2D68FE]">
+                                {parsedItems.length}{' '}
+                                {parsedItems.length === 1
+                                  ? 'Document'
+                                  : 'Documents'}{' '}
+                                • {totalSheets} Sheets
                               </span>
                             </div>
-
-                            {/* Visual Specification Grid */}
-                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-                              <div className="p-3 rounded-xl bg-white border-2 border-[#181A20]/20">
-                                <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#525866]">
-                                  <Maximize2 className="w-3.5 h-3.5 text-[#2D68FE]" />
-                                  <span>Paper Size</span>
-                                </span>
-                                <p className="text-[15px] font-extrabold text-[#181A20] mt-1">
-                                  {spec.paperSize}
-                                </p>
-                                <p className="text-[12px] font-bold text-[#525866]">
-                                  {spec.dimensions}
-                                </p>
-                              </div>
-
-                              <div className="p-3 rounded-xl bg-white border-2 border-[#181A20]/20">
-                                <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#525866]">
-                                  <Compass className="w-3.5 h-3.5 text-[#2D68FE]" />
-                                  <span>Orientation</span>
-                                </span>
-                                <p className="text-[15px] font-extrabold text-[#181A20] mt-1">
-                                  {spec.orientation}
-                                </p>
-                                <p className="text-[12px] font-bold text-[#525866]">
-                                  {spec.orientation === 'Landscape'
-                                    ? 'Horizontal Sheet'
-                                    : 'Vertical Sheet'}
-                                </p>
-                              </div>
-
-                              <div
-                                className={`p-3 rounded-xl border-2 ${
-                                  spec.isColor
-                                    ? 'bg-[#FFB800]/20 border-[#181A20]'
-                                    : 'bg-white border-[#181A20]/20'
-                                }`}
-                              >
-                                <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#525866]">
-                                  <Palette
-                                    className={`w-3.5 h-3.5 ${
-                                      spec.isColor
-                                        ? 'text-[#EC4899]'
-                                        : 'text-[#181A20]'
-                                    }`}
-                                  />
-                                  <span>Ink Mode</span>
-                                </span>
-                                <p className="text-[15px] font-extrabold text-[#181A20] mt-1">
-                                  {spec.isColor ? 'Full Color' : 'B&W'}
-                                </p>
-                                <p className="text-[12px] font-bold text-[#525866]">
-                                  {spec.isColor
-                                    ? 'CMYK High-Res'
-                                    : 'Laser Monochrome'}
-                                </p>
-                              </div>
-
-                              <div className="p-3 rounded-xl bg-white border-2 border-[#181A20]/20">
-                                <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#525866]">
-                                  <Layers className="w-3.5 h-3.5 text-[#2D68FE]" />
-                                  <span>Print Sides</span>
-                                </span>
-                                <p className="text-[15px] font-extrabold text-[#181A20] mt-1">
-                                  {spec.isDuplex ? 'Both Sides' : 'Single-Sided'}
-                                </p>
-                                <p className="text-[12px] font-bold text-[#525866]">
-                                  {spec.isDuplex ? '2-Sided Duplex' : '1-Sided Front'}
-                                </p>
-                              </div>
-
-                              <div className="p-3 rounded-xl bg-white border-2 border-[#181A20]/20 col-span-2 sm:col-span-1">
-                                <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#525866]">
-                                  <BookOpen className="w-3.5 h-3.5 text-[#2D68FE]" />
-                                  <span>Finishing</span>
-                                </span>
-                                <p className="text-[15px] font-extrabold text-[#181A20] mt-1">
-                                  {spec.bindingLabel}
-                                </p>
-                                <p className="text-[12px] font-bold text-[#525866]">
-                                  Studio Finishing
-                                </p>
-                              </div>
-                            </div>
+                            <p className="text-[13px] font-bold text-[#525866] truncate mt-0.5">
+                              {parsedItems.map((it) => it.fileName).join(', ')}
+                            </p>
                           </div>
-                        ))}
-                      </div>
+                        </div>
+
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white group-hover:bg-[#FFB800] border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20] text-[13px] font-extrabold text-[#181A20] shrink-0 transition-colors">
+                          <Receipt className="w-4 h-4 text-[#2D68FE] group-hover:text-[#181A20]" />
+                          <span className="hidden sm:inline">
+                            Invoice &amp; Specs
+                          </span>
+                          <ChevronDown className="w-4 h-4 stroke-[2.75] transition-transform duration-200 group-hover:translate-y-0.5" />
+                        </div>
+                      </button>
                     </div>
 
                     {/* 5. Color-Coded Payment & Cost Summary Footer */}
@@ -1105,6 +1452,12 @@ export default function MyOrders() {
           )}
         </div>
       </div>
+
+      {/* Corporate Invoice & Print Specifications Popup Modal */}
+      <OrderInvoiceModal
+        order={invoiceOrder}
+        onClose={() => setInvoiceOrder(null)}
+      />
     </>
   );
 }

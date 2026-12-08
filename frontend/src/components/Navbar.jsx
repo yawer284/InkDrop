@@ -13,6 +13,9 @@ import {
   Check,
   ArrowRight,
   UserCheck,
+  History,
+  Activity,
+  MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import InkDropLogo from './InkDropLogo';
@@ -196,6 +199,9 @@ export default function Navbar() {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [selectedZodiacId, setSelectedZodiacId] = useState('');
 
+  const isStaff =
+    user?.role === 'Operator' || user?.role === 'Delivery_Agent';
+
   const storageKey = user
     ? `inkdrop_avatar_${user.user_id || user.id || user.email || 'user'}`
     : 'inkdrop_avatar_guest';
@@ -255,7 +261,12 @@ export default function Navbar() {
     ZODIAC_ICONS.find((z) => z.id === selectedZodiacId) || null;
 
   const navTabs = [
-    { to: '/', label: 'Home', Icon: Home, isAnchor: false },
+    ...(isStaff
+      ? [
+          { to: '/', label: 'My Activity', Icon: Activity, isAnchor: false },
+          { to: '/staff/chat', label: 'Team Chat', Icon: MessageSquare, isAnchor: false },
+        ]
+      : [{ to: '/', label: 'Home', Icon: Home, isAnchor: false }]),
     ...(!user
       ? [
           { to: '/#showcase', label: 'Studio', Icon: Sparkles, isAnchor: true },
@@ -527,6 +538,58 @@ export default function Navbar() {
 
                   {/* Primary Dropdown Menu Items */}
                   <div className="p-3 space-y-2">
+                    {isStaff && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            navigate('/');
+                          }}
+                          className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-pink-50 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-3.5">
+                            <span className="w-10 h-10 rounded-xl bg-[#EC4899] text-white border border-[#181A20] flex items-center justify-center">
+                              <Activity className="w-5 h-5" />
+                            </span>
+                            <span className="text-left">
+                              <span className="block text-[16px] font-extrabold leading-tight">
+                                My Activity &amp; Profile
+                              </span>
+                              <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
+                                Shift hours, stats &amp; staff details
+                              </span>
+                            </span>
+                          </span>
+                          <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#EC4899] transition-all" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            navigate('/staff/chat');
+                          }}
+                          className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-[#EEF3FF] border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                        >
+                          <span className="flex items-center gap-3.5">
+                            <span className="w-10 h-10 rounded-xl bg-[#06B6D4] text-white border border-[#181A20] flex items-center justify-center">
+                              <MessageSquare className="w-5 h-5" />
+                            </span>
+                            <span className="text-left">
+                              <span className="block text-[16px] font-extrabold leading-tight">
+                                Team Chat Channels
+                              </span>
+                              <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
+                                Attendance, issues &amp; staff room
+                              </span>
+                            </span>
+                          </span>
+                          <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#06B6D4] transition-all" />
+                        </button>
+                      </>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => {
@@ -545,6 +608,32 @@ export default function Navbar() {
                       </span>
                       <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#2D68FE] transition-all" />
                     </button>
+
+                    {user?.role === 'Operator' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          navigate('/operator/history');
+                        }}
+                        className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                      >
+                        <span className="flex items-center gap-3.5">
+                          <span className="w-10 h-10 rounded-xl bg-emerald-500 text-white border border-[#181A20] flex items-center justify-center">
+                            <History className="w-5 h-5" />
+                          </span>
+                          <span className="text-left">
+                            <span className="block text-[16px] font-extrabold leading-tight">
+                              Orders History
+                            </span>
+                            <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
+                              All completed &amp; dispatched orders
+                            </span>
+                          </span>
+                        </span>
+                        <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-emerald-600 transition-all" />
+                      </button>
+                    )}
 
                     <button
                       type="button"

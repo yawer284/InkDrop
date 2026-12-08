@@ -29,152 +29,560 @@ import api from '../api/axios';
 const DELIVERY_FEE = 20;
 const LARGE_FORMAT_SIZES = new Set(['A0', 'A1', 'A2']);
 
-const BASE_RULER_MAX_WIDTH = 90; // cm
-const RULER_MAX_HEIGHT = 120; // cm
-const HEIGHT_TICKS = Array.from({ length: 25 }, (_, i) => i * 5); // 0..120 every 5cm
-
 const VODAFONE_NUMBER = '01000000000';
 const INSTAPAY_NUMBER = '01000000000';
 const INSTAPAY_IPA = 'inkdrop@instapay';
 
 /* -------------------------------------------------------------------------- */
-/*  Animated Visual Illustrations for the 4 Quick Presets                     */
+/*  Large Animated Visual Illustrations for the 4 Quick Presets               */
 /* -------------------------------------------------------------------------- */
 
 function LecturePresetArt({ active }) {
   return (
-    <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-      <div
-        className={`absolute w-8 h-10 rounded-md border transition-all duration-500 ${
-          active
-            ? 'bg-blue-400/25 border-white/60 translate-x-2 -translate-y-1.5 rotate-12'
-            : 'bg-slate-200 border-[#181A20]/30 translate-x-1.5 -translate-y-1 rotate-6 group-hover:translate-x-2.5 group-hover:-translate-y-2 group-hover:rotate-12'
-        }`}
-      />
-      <div
-        className={`relative w-8 h-10 rounded-md p-1.5 flex flex-col justify-between shadow-sm transition-all duration-500 ${
-          active
-            ? 'bg-white text-[#181A20] border border-[#181A20] -translate-x-1 translate-y-0.5'
-            : 'bg-white border border-[#181A20] -translate-x-0.5 group-hover:-translate-x-1.5 group-hover:translate-y-1'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="w-2 h-2 rounded-full bg-[#181A20]" />
-          <span className="text-[6px] font-black text-[#2D68FE]">2X</span>
-        </div>
-        <div className="space-y-1">
-          <div className="h-1 w-full rounded-full bg-[#181A20]" />
-          <div className="h-1 w-4/5 rounded-full bg-slate-300" />
-          <div className="h-1 w-3/5 rounded-full bg-slate-300" />
-        </div>
-      </div>
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
+        {/* Soft Decorative Background Shapes */}
+        <circle
+          cx="44"
+          cy="26"
+          r="18"
+          fill={active ? '#FFFFFF' : '#2D68FE'}
+          fillOpacity={active ? '0.16' : '0.12'}
+        />
+        <circle
+          cx="182"
+          cy="92"
+          r="22"
+          fill="#FFB800"
+          fillOpacity={active ? '0.32' : '0.24'}
+        />
+
+        {/* Back Flipped Sheet (Page 2) */}
+        <g className="preset-anim-float-slow">
+          <rect
+            x="104"
+            y="16"
+            width="64"
+            height="82"
+            rx="8"
+            transform="rotate(8 104 16)"
+            fill="#F8FAFC"
+            stroke="#181A20"
+            strokeWidth="2.5"
+          />
+          <path
+            d="M116 34H152M114 45H148M112 56H142"
+            stroke="#94A3B8"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <rect
+            x="114"
+            y="67"
+            width="36"
+            height="14"
+            rx="4"
+            transform="rotate(8 114 67)"
+            fill="#181A20"
+          />
+          <text
+            x="132"
+            y="77"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="7"
+            fontWeight="800"
+            transform="rotate(8 132 77)"
+          >
+            BACK P.2
+          </text>
+        </g>
+
+        {/* Front Lecture Sheet (Page 1) */}
+        <g className="preset-anim-bob">
+          <rect
+            x="52"
+            y="14"
+            width="68"
+            height="86"
+            rx="8"
+            fill="#FFFFFF"
+            stroke="#181A20"
+            strokeWidth="2.8"
+          />
+          <rect x="62" y="23" width="26" height="6" rx="3" fill="#2D68FE" />
+          <circle
+            cx="106"
+            cy="26"
+            r="4"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="1.8"
+          />
+
+          {/* Highlighted Study Line */}
+          <rect x="62" y="36" width="46" height="8" rx="3" fill="#FEF08A" />
+          <path
+            d="M64 40H104"
+            stroke="#181A20"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+
+          {/* Bullet Notes */}
+          <circle cx="64" cy="52" r="2" fill="#2D68FE" />
+          <path
+            d="M70 52H106"
+            stroke="#181A20"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <circle cx="64" cy="61" r="2" fill="#2D68FE" />
+          <path
+            d="M70 61H100"
+            stroke="#181A20"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <circle cx="64" cy="70" r="2" fill="#2D68FE" />
+          <path
+            d="M70 70H104"
+            stroke="#181A20"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+
+          {/* Front Badge */}
+          <rect
+            x="62"
+            y="80"
+            width="48"
+            height="12"
+            rx="4"
+            fill="#EEF3FF"
+            stroke="#181A20"
+            strokeWidth="1.6"
+          />
+          <text
+            x="86"
+            y="88.5"
+            textAnchor="middle"
+            fill="#2D68FE"
+            fontSize="7"
+            fontWeight="900"
+          >
+            FRONT P.1
+          </text>
+        </g>
+
+        {/* Duplex 2-Sides Pill */}
+        <g className="preset-anim-pulse">
+          <rect
+            x="132"
+            y="14"
+            width="64"
+            height="22"
+            rx="11"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="2.4"
+          />
+          <text
+            x="164"
+            y="28"
+            textAnchor="middle"
+            fill="#181A20"
+            fontSize="8.5"
+            fontWeight="900"
+          >
+            ⇄ 2 SIDES
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }
 
 function ThesisPresetArt({ active }) {
   return (
-    <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-      <div
-        className={`absolute w-9 h-11 rounded-r-md rounded-l-xs translate-x-1 transition-all duration-500 ${
-          active ? 'bg-blue-950/70' : 'bg-[#181A20]'
-        }`}
-      />
-      <div
-        className={`relative w-9 h-11 rounded-r-md rounded-l-xs p-1.5 flex flex-col justify-between shadow-sm transition-all duration-500 origin-left ${
-          active
-            ? 'bg-white text-[#181A20] border border-[#181A20] -skew-y-6 scale-x-95'
-            : 'bg-[#EEF3FF] border border-[#181A20] group-hover:-skew-y-6 group-hover:scale-x-95'
-        }`}
-      >
-        <div className="absolute -left-1.5 top-1.5 bottom-1.5 flex flex-col justify-between">
-          {[0, 1, 2, 3].map((ring) => (
-            <span
-              key={ring}
-              className={`w-2.5 h-1 rounded-full block transition-colors ${
-                active ? 'bg-[#FFB800]' : 'bg-[#2D68FE]'
-              }`}
-            />
-          ))}
-        </div>
-        <div className="pl-1.5 space-y-1 pt-0.5">
-          <div className="h-1.5 w-4/5 rounded-full bg-[#2D68FE]" />
-          <div className="h-1 w-3/5 rounded-full bg-slate-400" />
-        </div>
-        <div className="pl-1.5">
-          <span className="inline-block px-1 py-0.2 rounded bg-[#FFB800]/30 text-[6px] font-black text-[#181A20]">
-            A4
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ColorDeckPresetArt({ active }) {
-  return (
-    <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-      <div
-        className={`absolute w-7 h-9 rounded-md bg-emerald-400 border border-[#181A20] shadow-2xs transition-all duration-500 origin-bottom ${
-          active
-            ? '-rotate-18 -translate-x-2.5'
-            : '-rotate-6 -translate-x-1 group-hover:-rotate-18 group-hover:-translate-x-2.5'
-        }`}
-      />
-      <div
-        className={`absolute w-7 h-9 rounded-md bg-[#FFB800] border border-[#181A20] shadow-2xs transition-all duration-500 origin-bottom ${
-          active
-            ? 'rotate-18 translate-x-2.5'
-            : 'rotate-6 translate-x-1 group-hover:rotate-18 group-hover:translate-x-2.5'
-        }`}
-      />
-      <div
-        className={`relative w-7 h-9 rounded-md bg-white p-1.5 flex flex-col justify-between shadow-sm border border-[#181A20] transition-transform duration-500 ${
-          active ? '-translate-y-1 scale-105' : 'group-hover:-translate-y-1'
-        }`}
-      >
-        <span
-          style={{
-            background:
-              'conic-gradient(from 0deg, #2D68FE, #FFB800, #10B981, #EC4899, #2D68FE)',
-          }}
-          className="w-3.5 h-3.5 rounded-full mx-auto border border-[#181A20]/30"
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
+        {/* Stacked Page Thickness Layers */}
+        <rect
+          x="74"
+          y="18"
+          width="78"
+          height="84"
+          rx="8"
+          fill="#E2E8F0"
+          stroke="#181A20"
+          strokeWidth="2.5"
         />
-        <div className="space-y-0.5">
-          <div className="h-1 w-full rounded-full bg-[#2D68FE]" />
-          <div className="h-1 w-2/3 rounded-full bg-[#FFB800]" />
-        </div>
-      </div>
+        <rect
+          x="70"
+          y="15"
+          width="78"
+          height="84"
+          rx="8"
+          fill="#FFFFFF"
+          stroke="#181A20"
+          strokeWidth="2.5"
+        />
+
+        {/* Main Book / Thesis Cover */}
+        <g className="preset-anim-bob">
+          <rect
+            x="66"
+            y="12"
+            width="78"
+            height="84"
+            rx="8"
+            fill="#FFFFFF"
+            stroke="#181A20"
+            strokeWidth="2.8"
+          />
+
+          {/* Cover Title Plaque */}
+          <rect
+            x="82"
+            y="24"
+            width="48"
+            height="30"
+            rx="6"
+            fill="#2D68FE"
+            stroke="#181A20"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M90 35H122M90 43H114"
+            stroke="#FFFFFF"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+
+          {/* Academic Seal */}
+          <circle
+            cx="106"
+            cy="70"
+            r="8"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="2"
+          />
+          <path
+            d="M103 70L105.5 72.5L110 67.5"
+            stroke="#181A20"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M86 85H126"
+            stroke="#181A20"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+
+        {/* Spiral Wire Coil Rings */}
+        <g className="preset-anim-bob">
+          {[22, 35, 48, 61, 74, 87].map((cy) => (
+            <g key={cy}>
+              <circle cx="72" cy={cy} r="2.8" fill="#181A20" />
+              <path
+                d={`M56 ${cy - 2}C53 ${cy - 2} 53 ${cy + 3} 57 ${cy + 3}H72`}
+                stroke={active ? '#FFB800' : '#2D68FE'}
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              <path
+                d={`M57 ${cy - 2}H71`}
+                stroke="#181A20"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
+        </g>
+
+        {/* Floating Page Count Tag */}
+        <g className="preset-anim-float-slow">
+          <rect x="136" y="68" width="64" height="22" rx="11" fill="#181A20" />
+          <text
+            x="168"
+            y="82"
+            textAnchor="middle"
+            fill="#FFB800"
+            fontSize="8"
+            fontWeight="900"
+          >
+            120+ PGS
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }
 
-function CadBlueprintPresetArt({ active }) {
+function ColorDeckPresetArt() {
   return (
-    <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
-      <div
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px)',
-          backgroundSize: '6px 6px',
-        }}
-        className={`h-9 rounded-r-md bg-[#1D4ED8] border border-[#181A20] flex items-center justify-end pr-1.5 transition-all duration-500 ${
-          active ? 'w-12' : 'w-9 group-hover:w-12'
-        }`}
-      >
-        <svg viewBox="0 0 20 20" className="w-4 h-4 text-white/95" fill="none">
-          <polygon
-            points="3,17 17,17 3,4"
-            stroke="currentColor"
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
+        {/* Left Cyan Slide Fanning Out */}
+        <g className="preset-anim-fan-left">
+          <rect
+            x="48"
+            y="22"
+            width="58"
+            height="74"
+            rx="8"
+            transform="rotate(-14 48 22)"
+            fill="#06B6D4"
+            stroke="#181A20"
+            strokeWidth="2.6"
+          />
+          <circle
+            cx="62"
+            cy="40"
+            r="6"
+            fill="#FFFFFF"
+            stroke="#181A20"
+            strokeWidth="2"
+          />
+        </g>
+
+        {/* Right Magenta Slide Fanning Out */}
+        <g className="preset-anim-fan-right">
+          <rect
+            x="114"
+            y="14"
+            width="58"
+            height="74"
+            rx="8"
+            transform="rotate(14 114 14)"
+            fill="#EC4899"
+            stroke="#181A20"
+            strokeWidth="2.6"
+          />
+          <rect
+            x="126"
+            y="34"
+            width="28"
+            height="8"
+            rx="4"
+            transform="rotate(14 126 34)"
+            fill="#FFB800"
+            stroke="#181A20"
             strokeWidth="1.8"
           />
-        </svg>
-      </div>
-      <div
-        className={`absolute left-1.5 w-3 h-10 rounded-full border border-[#181A20] shadow-sm transition-colors ${
-          active ? 'bg-[#FFB800]' : 'bg-white'
-        }`}
-      />
+        </g>
+
+        {/* Center Main Presentation Slide */}
+        <g className="preset-anim-bob">
+          <rect
+            x="76"
+            y="14"
+            width="68"
+            height="86"
+            rx="9"
+            fill="#FFFFFF"
+            stroke="#181A20"
+            strokeWidth="2.8"
+          />
+          {/* Colorful Pie Chart */}
+          <circle
+            cx="110"
+            cy="45"
+            r="16"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M110 45V29A16 16 0 0 1 125 51Z"
+            fill="#2D68FE"
+            stroke="#181A20"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M110 45L125 51A16 16 0 0 1 99 57Z"
+            fill="#EC4899"
+            stroke="#181A20"
+            strokeWidth="2.2"
+          />
+
+          {/* CMYK Color Bars */}
+          <rect
+            x="86"
+            y="69"
+            width="10"
+            height="18"
+            rx="3"
+            fill="#06B6D4"
+            stroke="#181A20"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="100"
+            y="65"
+            width="10"
+            height="22"
+            rx="3"
+            fill="#EC4899"
+            stroke="#181A20"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="114"
+            y="72"
+            width="10"
+            height="15"
+            rx="3"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="1.8"
+          />
+          <rect
+            x="128"
+            y="63"
+            width="8"
+            height="24"
+            rx="3"
+            fill="#2D68FE"
+            stroke="#181A20"
+            strokeWidth="1.8"
+          />
+        </g>
+
+        {/* Floating CMYK Ink Droplets */}
+        <circle
+          className="preset-anim-pulse"
+          cx="38"
+          cy="30"
+          r="5"
+          fill="#06B6D4"
+          stroke="#181A20"
+          strokeWidth="2"
+        />
+        <circle
+          className="preset-anim-float-slow"
+          cx="184"
+          cy="28"
+          r="6"
+          fill="#FFB800"
+          stroke="#181A20"
+          strokeWidth="2"
+        />
+        <circle
+          className="preset-anim-pulse"
+          cx="182"
+          cy="88"
+          r="5"
+          fill="#2D68FE"
+          stroke="#181A20"
+          strokeWidth="2"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function CadBlueprintPresetArt() {
+  return (
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
+        {/* Unrolling Blueprint Sheet */}
+        <g className="preset-anim-unroll">
+          <rect
+            x="56"
+            y="16"
+            width="132"
+            height="82"
+            rx="8"
+            fill="#2D68FE"
+            stroke="#181A20"
+            strokeWidth="2.8"
+          />
+
+          {/* Technical Engineering Grid */}
+          <path
+            d="M76 18V96M98 18V96M120 18V96M142 18V96M164 18V96M58 36H186M58 56H186M58 76H186"
+            stroke="#FFFFFF"
+            strokeOpacity="0.24"
+            strokeWidth="1.4"
+          />
+
+          {/* Drafting Set Square Triangle */}
+          <polygon
+            points="82,78 82,36 132,78"
+            fill="#FFFFFF"
+            fillOpacity="0.18"
+            stroke="#FFFFFF"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <polygon
+            points="92,69 92,51 114,69"
+            stroke="#FFB800"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+
+          {/* Floorplan & Dimension Callout */}
+          <rect
+            x="138"
+            y="32"
+            width="38"
+            height="28"
+            rx="3"
+            stroke="#FFFFFF"
+            strokeWidth="2.2"
+          />
+          <path d="M138 46H158V60" stroke="#FFB800" strokeWidth="2" />
+          <path
+            d="M138 70H176M138 67V73M176 67V73"
+            stroke="#FFB800"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <text
+            x="157"
+            y="82"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="7.5"
+            fontWeight="900"
+          >
+            59.4 × 84.1
+          </text>
+        </g>
+
+        {/* Protective Rolled Tube on Left */}
+        <g className="preset-anim-bob">
+          <rect
+            x="32"
+            y="14"
+            width="28"
+            height="88"
+            rx="12"
+            fill="#FFB800"
+            stroke="#181A20"
+            strokeWidth="2.8"
+          />
+          <ellipse cx="46" cy="22" rx="11" ry="5" fill="#181A20" />
+          <rect x="32" y="48" width="28" height="18" fill="#181A20" />
+          <text
+            x="46"
+            y="60"
+            textAnchor="middle"
+            fill="#FFB800"
+            fontSize="8"
+            fontWeight="900"
+          >
+            TUBE
+          </text>
+        </g>
+      </svg>
     </div>
   );
 }
@@ -184,6 +592,8 @@ const PRESETS = [
     id: 'lecture',
     title: 'Lecture Notes',
     tag: 'A4 • B&W • Both Sides',
+    badge: 'STUDY SAVER',
+    stageBg: '#DCE7FF',
     Art: LecturePresetArt,
     specs: {
       paper_size: 'A4',
@@ -199,6 +609,8 @@ const PRESETS = [
     id: 'thesis',
     title: 'Thesis & Book',
     tag: 'A4 • Spiral Bound',
+    badge: 'SPIRAL BIND',
+    stageBg: '#FEF08A',
     Art: ThesisPresetArt,
     specs: {
       paper_size: 'A4',
@@ -214,6 +626,8 @@ const PRESETS = [
     id: 'color',
     title: 'Color Deck',
     tag: 'A4 • Full Color',
+    badge: 'CMYK VIVID',
+    stageBg: '#FBCFE8',
     Art: ColorDeckPresetArt,
     specs: {
       paper_size: 'A4',
@@ -229,6 +643,8 @@ const PRESETS = [
     id: 'cad',
     title: 'CAD Blueprint',
     tag: 'A1 • Rolled Tube',
+    badge: 'ENGINEERING',
+    stageBg: '#A5F3FC',
     Art: CadBlueprintPresetArt,
     specs: {
       paper_size: 'A1',
@@ -988,8 +1404,74 @@ export default function CreateOrder() {
 
   return (
     <div className="min-h-[calc(100vh-92px)] w-full bg-[#F3F4F6] text-[#181A20]">
+      <style>{`
+        @keyframes presetBob {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-4px); }
+        }
+        @keyframes presetFloatSlow {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        @keyframes presetPulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.06); }
+        }
+        @keyframes presetFanLeft {
+          0%, 100% { transform: rotate(0deg) translateX(0px); }
+          50% { transform: rotate(-4deg) translateX(-3px); }
+        }
+        @keyframes presetFanRight {
+          0%, 100% { transform: rotate(0deg) translateX(0px); }
+          50% { transform: rotate(4deg) translateX(3px); }
+        }
+        @keyframes presetUnroll {
+          0%, 100% { transform: translateX(0px); }
+          50% { transform: translateX(4px); }
+        }
+        .preset-anim-bob {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: presetBob 3.2s ease-in-out infinite;
+        }
+        .preset-anim-float-slow {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: presetFloatSlow 3.8s ease-in-out infinite;
+        }
+        .preset-anim-pulse {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: presetPulse 2.4s ease-in-out infinite;
+        }
+        .preset-anim-fan-left {
+          transform-box: fill-box;
+          transform-origin: bottom right;
+          animation: presetFanLeft 3.4s ease-in-out infinite;
+        }
+        .preset-anim-fan-right {
+          transform-box: fill-box;
+          transform-origin: bottom left;
+          animation: presetFanRight 3.4s ease-in-out infinite;
+        }
+        .preset-anim-unroll {
+          transform-box: fill-box;
+          transform-origin: left center;
+          animation: presetUnroll 3s ease-in-out infinite;
+        }
+        .preset-card:hover .preset-anim-bob {
+          animation-duration: 1.5s;
+        }
+        .preset-card:hover .preset-anim-fan-left {
+          transform: rotate(-7deg) translateX(-5px);
+        }
+        .preset-card:hover .preset-anim-fan-right {
+          transform: rotate(7deg) translateX(5px);
+        }
+      `}</style>
+
       <main className="w-full max-w-[1520px] mx-auto px-4 sm:px-8 lg:px-10 py-8 space-y-7">
-        {/* Header & 4 Animated Quick Preset Cards */}
+        {/* Header & 4 Large Expressive Animated Quick Preset Cards */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1019,40 +1501,64 @@ export default function CreateOrder() {
                   key={preset.id}
                   type="button"
                   onClick={() => handleSelectPreset(preset)}
-                  className={`group p-4 rounded-3xl border-[2.5px] border-[#181A20] text-left flex items-center gap-4 transition-all duration-200 cursor-pointer ${
+                  className={`preset-card group rounded-[26px] border-[2.5px] border-[#181A20] text-left overflow-hidden flex flex-col transition-all duration-200 cursor-pointer ${
                     active
-                      ? 'bg-[#2D68FE] text-white shadow-[5px_5px_0px_#181A20] -translate-y-0.5'
-                      : 'bg-white text-[#181A20] shadow-[4px_4px_0px_#181A20] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#181A20]'
+                      ? 'bg-[#2D68FE] text-white shadow-[6px_6px_0px_#181A20] -translate-y-1'
+                      : 'bg-white text-[#181A20] shadow-[4px_4px_0px_#181A20] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#181A20]'
                   }`}
                 >
+                  {/* Top Illustrated Studio Stage */}
                   <div
-                    className={`w-16 h-16 rounded-2xl border-2 border-[#181A20] flex items-center justify-center shrink-0 transition-colors ${
-                      active
-                        ? 'bg-white/15'
-                        : 'bg-[#F3F4F6] group-hover:bg-[#EEF3FF]'
-                    }`}
+                    style={{
+                      backgroundColor: active ? '#1E4FD8' : preset.stageBg,
+                    }}
+                    className="relative w-full h-[128px] border-b-[2.5px] border-[#181A20] p-2 flex items-center justify-center overflow-hidden transition-colors"
                   >
-                    <Art active={active} />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-display font-extrabold text-[17px] leading-tight truncate">
-                        {preset.title}
-                      </span>
-                      {active && (
-                        <span className="w-6 h-6 rounded-full bg-[#FFB800] border border-[#181A20] text-[#181A20] flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </span>
-                      )}
-                    </div>
-                    <p
-                      className={`text-[13px] font-bold mt-1 truncate ${
-                        active ? 'text-blue-100' : 'text-[#525866]'
+                    <span
+                      className={`absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full border border-[#181A20] text-[10px] font-black tracking-wide ${
+                        active
+                          ? 'bg-[#FFB800] text-[#181A20]'
+                          : 'bg-white text-[#181A20]'
                       }`}
                     >
-                      {preset.tag}
-                    </p>
+                      {preset.badge}
+                    </span>
+
+                    {active && (
+                      <span className="absolute top-2.5 right-2.5 z-10 w-6 h-6 rounded-full bg-[#FFB800] border-2 border-[#181A20] text-[#181A20] flex items-center justify-center shadow-[1.5px_1.5px_0px_#181A20]">
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </span>
+                    )}
+
+                    <div className="w-full h-full transition-transform duration-300 group-hover:scale-105">
+                      <Art active={active} />
+                    </div>
+                  </div>
+
+                  {/* Bottom Title & Specs */}
+                  <div className="p-4 flex items-center justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <span className="block font-display font-extrabold text-[18px] leading-tight truncate">
+                        {preset.title}
+                      </span>
+                      <p
+                        className={`text-[13px] font-bold mt-1 truncate ${
+                          active ? 'text-blue-100' : 'text-[#525866]'
+                        }`}
+                      >
+                        {preset.tag}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`w-8 h-8 rounded-xl border-2 border-[#181A20] flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                        active
+                          ? 'bg-white text-[#2D68FE]'
+                          : 'bg-[#F8FAFC] text-[#181A20]'
+                      }`}
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
                   </div>
                 </button>
               );
@@ -1164,20 +1670,18 @@ export default function CreateOrder() {
                   item.custom_width,
                   item.custom_height
                 );
-                const effectiveRulerMaxW =
-                  paperCm.w > BASE_RULER_MAX_WIDTH ? 120 : BASE_RULER_MAX_WIDTH;
-                const widthTicks = Array.from(
-                  { length: effectiveRulerMaxW / 5 + 1 },
-                  (_, i) => i * 5
+
+                // True 1:1 square cutting mat (0..70cm for A2-A5, 0..130cm for A0/A1 so 118.9cm fits 100% with margin)
+                const maxPaperSide = Math.max(paperCm.w, paperCm.h);
+                const rulerMax = maxPaperSide > 65 ? 130 : 70;
+                const tickStep = rulerMax > 70 ? 10 : 5;
+                const rulerTicks = Array.from(
+                  { length: Math.floor(rulerMax / tickStep) + 1 },
+                  (_, i) => i * tickStep
                 );
-                const widthPct = Math.min(
-                  100,
-                  (paperCm.w / effectiveRulerMaxW) * 100
-                );
-                const heightPct = Math.min(
-                  100,
-                  (paperCm.h / RULER_MAX_HEIGHT) * 100
-                );
+                const widthPct = Math.min(100, (paperCm.w / rulerMax) * 100);
+                const heightPct = Math.min(100, (paperCm.h / rulerMax) * 100);
+                const gridCellPct = (10 / rulerMax) * 100;
 
                 return (
                   <article
@@ -1527,7 +2031,7 @@ export default function CreateOrder() {
                         </div>
                       </div>
 
-                      {/* Right Side: Calibrated Ruler Live Preview */}
+                      {/* Right Side: True 1:1 Calibrated Ruler Live Preview */}
                       <div className="xl:col-span-5 bg-[#F8FAFC] rounded-2xl border-2 border-[#181A20] p-4 sm:p-5 flex flex-col justify-between">
                         <div className="flex items-center justify-between gap-2 mb-3">
                           <span className="text-[12px] font-extrabold uppercase tracking-wider text-[#181A20]">
@@ -1538,9 +2042,9 @@ export default function CreateOrder() {
                           </span>
                         </div>
 
-                        {/* Calibrated Ruler Stage */}
+                        {/* Calibrated Square 1:1 Ruler Stage */}
                         <div className="flex flex-col items-center justify-center py-1 select-none">
-                          <div className="inline-grid grid-cols-[34px_216px] grid-rows-[28px_288px] bg-white rounded-xl border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] overflow-hidden">
+                          <div className="inline-grid grid-cols-[34px_252px] grid-rows-[28px_252px] bg-white rounded-xl border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] overflow-hidden">
                             {/* Top-Left Origin Box */}
                             <div className="bg-[#EEF3FF] border-r-2 border-b-2 border-[#181A20] flex items-center justify-center text-[9px] font-extrabold text-[#2D68FE]">
                               cm
@@ -1548,12 +2052,10 @@ export default function CreateOrder() {
 
                             {/* Top Horizontal Ruler */}
                             <div className="relative bg-[#F8FAFC] border-b-2 border-[#181A20]">
-                              {widthTicks.map((cm) => {
-                                const leftPct = (cm / effectiveRulerMaxW) * 100;
+                              {rulerTicks.map((cm) => {
+                                const leftPct = (cm / rulerMax) * 100;
                                 const isMajor =
-                                  effectiveRulerMaxW > 90
-                                    ? cm % 20 === 0
-                                    : cm % 10 === 0;
+                                  rulerMax > 70 ? cm % 20 === 0 : cm % 10 === 0;
                                 return (
                                   <div
                                     key={cm}
@@ -1570,8 +2072,6 @@ export default function CreateOrder() {
                                         className={`absolute top-1 text-[8px] font-extrabold text-[#181A20] tabular-nums leading-none ${
                                           cm === 0
                                             ? 'translate-x-0.5'
-                                            : cm === effectiveRulerMaxW
-                                            ? '-translate-x-full pr-0.5'
                                             : '-translate-x-1/2'
                                         }`}
                                       >
@@ -1583,11 +2083,12 @@ export default function CreateOrder() {
                               })}
                             </div>
 
-                            {/* Left Vertical Ruler: 0 to 120 cm */}
+                            {/* Left Vertical Ruler */}
                             <div className="relative bg-[#F8FAFC] border-r-2 border-[#181A20]">
-                              {HEIGHT_TICKS.map((cm) => {
-                                const topPct = (cm / RULER_MAX_HEIGHT) * 100;
-                                const isMajor = cm % 10 === 0;
+                              {rulerTicks.map((cm) => {
+                                const topPct = (cm / rulerMax) * 100;
+                                const isMajor =
+                                  rulerMax > 70 ? cm % 20 === 0 : cm % 10 === 0;
                                 return (
                                   <div
                                     key={cm}
@@ -1604,8 +2105,6 @@ export default function CreateOrder() {
                                         className={`absolute right-3 text-[8px] font-extrabold text-[#181A20] tabular-nums leading-none ${
                                           cm === 0
                                             ? 'translate-y-0.5'
-                                            : cm === RULER_MAX_HEIGHT
-                                            ? '-translate-y-full pb-0.5'
                                             : '-translate-y-1/2'
                                         }`}
                                       >
@@ -1617,12 +2116,12 @@ export default function CreateOrder() {
                               })}
                             </div>
 
-                            {/* Calibrated Cutting Mat Area */}
+                            {/* True 1:1 Calibrated Cutting Mat Area */}
                             <div
                               style={{
                                 backgroundImage:
                                   'linear-gradient(to right, rgba(24,26,32,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,26,32,0.06) 1px, transparent 1px)',
-                                backgroundSize: '11.111% 8.333%',
+                                backgroundSize: `${gridCellPct}% ${gridCellPct}%`,
                               }}
                               className="relative bg-[#FAFBFC] overflow-hidden"
                             >

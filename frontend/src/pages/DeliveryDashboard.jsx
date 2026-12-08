@@ -229,7 +229,7 @@ export default function DeliveryDashboard() {
 
   return (
     <div className="min-h-[calc(100vh-92px)] bg-[#F3F4F6] text-[#181A20]">
-      <div className="max-w-[1040px] mx-auto px-4 sm:px-8 py-8 space-y-7">
+      <div className="max-w-[1220px] mx-auto px-4 sm:px-8 py-8 space-y-7">
         {/* Toast Notification */}
         {toast && (
           <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-[#181A20] text-white border-2 border-[#2D68FE] shadow-[5px_5px_0px_#2D68FE] text-[15px] font-extrabold">
@@ -238,7 +238,7 @@ export default function DeliveryDashboard() {
           </div>
         )}
 
-        {/* Header & Ink Segmented Tabs */}
+        {/* Header & Single-Row Ink Segmented Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -255,7 +255,7 @@ export default function DeliveryDashboard() {
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] self-start">
+          <div className="inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-2xl bg-white border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] overflow-x-auto max-w-full self-start lg:self-auto shrink-0">
             {tabs.map((tab) => {
               const active = activeTab === tab.key;
               return (
@@ -263,7 +263,7 @@ export default function DeliveryDashboard() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`px-4 py-2 rounded-xl text-[14px] font-extrabold transition-all cursor-pointer ${
+                  className={`px-4 py-2 rounded-xl text-[14px] font-extrabold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#2D68FE] text-white border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20]'
                       : 'text-[#181A20] hover:bg-[#FFB800]/20 border-2 border-transparent'
