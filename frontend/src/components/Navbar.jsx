@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
@@ -18,13 +18,21 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
 import InkDropLogo from './InkDropLogo';
+
+const ACTIVE_WORK_STATUSES = new Set([
+  'Pending',
+  'Processing',
+  'Printing',
+  'Out_for_Delivery',
+]);
 
 /* -------------------------------------------------------------------------- */
 /*  Default Blue Gradient User Silhouette Avatar                              */
 /* -------------------------------------------------------------------------- */
 
-function DefaultUserAvatar({ className = 'w-12 h-12' }) {
+function DefaultUserAvatar({ className = 'w-11 h-11' }) {
   const gradId = useRef(`userGrad-${Math.random().toString(36).slice(2, 8)}`).current;
 
   return (
@@ -167,10 +175,10 @@ const ZODIAC_ICONS = [
 function ZodiacBadge({ zodiac, size = 'md' }) {
   const dims =
     size === 'lg'
-      ? 'w-15 h-15 text-[26px]'
+      ? 'w-12 h-12 text-[22px]'
       : size === 'sm'
-      ? 'w-11 h-11 text-[20px]'
-      : 'w-12 h-12 text-[22px]';
+      ? 'w-10 h-10 text-[18px]'
+      : 'w-11 h-11 text-[20px]';
 
   return (
     <div
@@ -198,7 +206,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [selectedZodiacId, setSelectedZodiacId] = useState('');
+  const [workBadgeCount, setWorkBadgeCount] = useState(0);
 
+  const myId = user?.user_id ?? user?.id;
   const isStaff =
     user?.role === 'Operator' || user?.role === 'Delivery_Agent';
 
@@ -211,14 +221,47 @@ export default function Navbar() {
     setSelectedZodiacId(saved);
   }, [storageKey]);
 
+  const syncStaffStatusAndBadge = useCallback(async () => {
+    if (!isStaff || !myId) {
+      setWorkBadgeCount(0);
+      return;
+    }
+
+    try {
+      const [ordersRes] = await Promise.all([
+        api.get('/orders/'),
+        api.get('/chat/staff/', { params: { user_id: myId } }),
+      ]);
+      const list = Array.isArray(ordersRes.data) ? ordersRes.data : [];
+      const activeCount = list.filter((o) =>
+        ACTIVE_WORK_STATUSES.has(o.order_status)
+      ).length;
+      setWorkBadgeCount(activeCount);
+    } catch {
+      // Silent retry on next poll
+    }
+  }, [isStaff, myId]);
+
+  useEffect(() => {
+    syncStaffStatusAndBadge();
+    if (!isStaff || !myId) return undefined;
+
+    const timer = setInterval(syncStaffStatusAndBadge, 3000);
+    return () => clearInterval(timer);
+  }, [syncStaffStatusAndBadge, isStaff, myId]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setMenuOpen(false);
+        setShowIconPicker(false);
       }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setShowIconPicker(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEsc);
@@ -227,6 +270,11 @@ export default function Navbar() {
       document.removeEventListener('keydown', handleEsc);
     };
   }, []);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    setShowIconPicker(false);
+  };
 
   const handleSelectZodiac = (id) => {
     setSelectedZodiacId(id);
@@ -244,7 +292,8 @@ export default function Navbar() {
   };
 
   const handleLogout = () => {
-    setMenuOpen(false);
+    closeMenu();
+    setWorkBadgeCount(0);
     if (typeof auth?.logoutUser === 'function') {
       auth.logoutUser();
     } else if (typeof auth?.logout === 'function') {
@@ -263,14 +312,14 @@ export default function Navbar() {
   const navTabs = [
     ...(isStaff
       ? [
-          { to: '/', label: 'My Activity', Icon: Activity, isAnchor: false },
-          { to: '/staff/chat', label: 'Team Chat', Icon: MessageSquare, isAnchor: false },
+          { to: '/', label: 'My Activity', Icon: Activity, isAnchor: false, badge: 0 },
+          { to: '/staff/chat', label: 'Team Chat', Icon: MessageSquare, isAnchor: false, badge: 0 },
         ]
-      : [{ to: '/', label: 'Home', Icon: Home, isAnchor: false }]),
+      : [{ to: '/', label: 'Home', Icon: Home, isAnchor: false, badge: 0 }]),
     ...(!user
       ? [
-          { to: '/#showcase', label: 'Studio', Icon: Sparkles, isAnchor: true },
-          { to: '/#pricing', label: 'Pricing', Icon: PackageCheck, isAnchor: true },
+          { to: '/#showcase', label: 'Studio', Icon: Sparkles, isAnchor: true, badge: 0 },
+          { to: '/#pricing', label: 'Pricing', Icon: PackageCheck, isAnchor: true, badge: 0 },
         ]
       : []),
     ...(user?.role === 'Customer'
@@ -280,6 +329,7 @@ export default function Navbar() {
             label: 'New Print Order',
             Icon: FilePlus2,
             isAnchor: false,
+            badge: 0,
           },
         ]
       : []),
@@ -290,6 +340,7 @@ export default function Navbar() {
             label: 'Print Queue',
             Icon: Printer,
             isAnchor: false,
+            badge: workBadgeCount,
           },
         ]
       : []),
@@ -300,6 +351,7 @@ export default function Navbar() {
             label: 'Delivery Route',
             Icon: Truck,
             isAnchor: false,
+            badge: workBadgeCount,
           },
         ]
       : []),
@@ -382,7 +434,12 @@ export default function Navbar() {
                       }`}
                     />
                     <span>{tab.label}</span>
-                    {active && (
+                    {tab.badge > 0 && (
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-[#FFB800] text-[#181A20] border-[1.5px] border-[#181A20] shadow-[1.5px_1.5px_0px_#181A20] text-[12px] font-black leading-none tabular-nums">
+                        +{tab.badge}
+                      </span>
+                    )}
+                    {active && !tab.badge && (
                       <span className="w-2 h-2 rounded-full bg-[#FFB800] border border-[#181A20]" />
                     )}
                   </Link>
@@ -420,9 +477,15 @@ export default function Navbar() {
               {/* Profile Trigger Pill */}
               <button
                 type="button"
-                onClick={() => setMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  setMenuOpen((prev) => {
+                    const next = !prev;
+                    if (!next) setShowIconPicker(false);
+                    return next;
+                  });
+                }}
                 aria-expanded={menuOpen}
-                className={`relative inline-flex items-center gap-3.5 pl-1.5 pr-4 py-1.5 rounded-full bg-white border-2 border-[#181A20] transition-all duration-200 cursor-pointer ${
+                className={`relative inline-flex items-center gap-3 pl-1.5 pr-4 py-1.5 rounded-full bg-white border-2 border-[#181A20] transition-all duration-200 cursor-pointer ${
                   menuOpen
                     ? 'translate-x-[1px] translate-y-[1px] shadow-[2px_2px_0px_#2D68FE] ring-4 ring-[#2D68FE]/15'
                     : 'shadow-[4px_4px_0px_#181A20] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_#181A20]'
@@ -441,18 +504,18 @@ export default function Navbar() {
                 {currentZodiac ? (
                   <ZodiacBadge zodiac={currentZodiac} size="md" />
                 ) : (
-                  <DefaultUserAvatar className="w-12 h-12" />
+                  <DefaultUserAvatar className="w-11 h-11" />
                 )}
 
                 <div className="hidden sm:block text-left leading-tight">
-                  <span className="block text-[16px] font-extrabold text-[#181A20]">
+                  <span className="block text-[15px] font-extrabold text-[#181A20]">
                     {user.full_name}
                   </span>
-                  <span className="block text-[13px] font-extrabold text-[#2D68FE] mt-0.5">
+                  <span className="block text-[12px] font-extrabold text-[#2D68FE] mt-0.5">
                     {currentZodiac
                       ? `${currentZodiac.ar} • ${currentZodiac.en}`
                       : user.role === 'Delivery_Agent'
-                      ? 'Courier'
+                      ? 'Delivery Agent'
                       : user.role}
                   </span>
                 </div>
@@ -464,128 +527,134 @@ export default function Navbar() {
                 />
               </button>
 
-              {/* Profile & Zodiac Popover Menu */}
+              {/* Compact Viewport-Safe Popover Menu */}
               {menuOpen && (
                 <div
                   style={{
                     animation:
-                      'profileDropdownPop 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+                      'profileDropdownPop 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
-                  className="absolute right-0 mt-3 w-[360px] sm:w-[410px] rounded-3xl bg-white border-[2.5px] border-[#181A20] shadow-[8px_8px_0px_#181A20] overflow-hidden z-50"
+                  className="absolute right-0 mt-2.5 w-[320px] sm:w-[355px] max-h-[calc(100vh-108px)] flex flex-col rounded-3xl bg-white border-[2.5px] border-[#181A20] shadow-[8px_8px_0px_#181A20] overflow-hidden z-50"
                 >
-                  {/* Profile Top Summary */}
-                  <div className="relative p-5 bg-[#F8FAFC] border-b-2 border-[#181A20]">
-                    {/* CMYK Decorative Dots inside Menu Header */}
-                    <div className="absolute top-3.5 right-4 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#2D68FE]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#FFB800]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#06B6D4]" />
+                  {/* 1. Compact Profile Top Summary (Pinned Top) */}
+                  <div className="relative px-4 py-3.5 bg-[#F8FAFC] border-b-2 border-[#181A20] shrink-0">
+                    {/* CMYK Decorative Dots */}
+                    <div className="absolute top-3 right-3.5 flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-[#2D68FE]" />
+                      <span className="w-2 h-2 rounded-full bg-[#EC4899]" />
+                      <span className="w-2 h-2 rounded-full bg-[#FFB800]" />
+                      <span className="w-2 h-2 rounded-full bg-[#06B6D4]" />
                     </div>
 
-                    <div className="flex items-center gap-3.5 pr-16">
+                    <div className="flex items-center gap-3 pr-12">
                       {currentZodiac ? (
                         <ZodiacBadge zodiac={currentZodiac} size="lg" />
                       ) : (
-                        <DefaultUserAvatar className="w-15 h-15" />
+                        <DefaultUserAvatar className="w-12 h-12" />
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <p className="font-display font-extrabold text-[20px] text-[#181A20] truncate">
+                        <p className="font-display font-extrabold text-[17px] text-[#181A20] truncate leading-tight">
                           {user.full_name}
                         </p>
-                        <p className="text-[14px] font-bold text-[#525866] truncate">
+                        <p className="text-[12.5px] font-bold text-[#525866] truncate mt-0.5">
                           {user.email || user.role}
                         </p>
-                        {currentZodiac && (
-                          <span className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white border border-[#181A20] text-[13px] font-extrabold text-[#2D68FE]">
-                            <span>{currentZodiac.symbol}</span>
+                        <span className="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#181A20] text-[11.5px] font-extrabold text-[#2D68FE]">
+                          {currentZodiac ? (
+                            <>
+                              <span>{currentZodiac.symbol}</span>
+                              <span>{currentZodiac.ar}</span>
+                            </>
+                          ) : (
                             <span>
-                              {currentZodiac.ar} ({currentZodiac.en})
+                              {user.role === 'Delivery_Agent'
+                                ? 'Delivery Agent'
+                                : user.role}
                             </span>
-                          </span>
-                        )}
+                          )}
+                        </span>
                       </div>
                     </div>
 
-                    {/* Witty Sarcastic Zodiac Caption Card */}
+                    {/* Compact Zodiac Caption Strip (Only if a zodiac is active) */}
                     {currentZodiac && (
                       <div
                         key={currentZodiac.id}
                         dir="rtl"
-                        style={{ animation: 'captionSlideIn 0.25s ease-out' }}
-                        className="mt-4 p-4 rounded-2xl bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#2D68FE] text-right"
+                        style={{ animation: 'captionSlideIn 0.2s ease-out' }}
+                        className="mt-2.5 px-3 py-2 rounded-xl bg-white border border-[#181A20] shadow-[2px_2px_0px_#2D68FE] text-right"
                       >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="text-[14px] font-extrabold text-[#2D68FE]">
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className="text-[12px] font-extrabold text-[#2D68FE]">
                             {currentZodiac.symbol} {currentZodiac.ar}
                           </span>
                           <button
                             type="button"
                             onClick={handlePickRandomZodiac}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#F3F4F6] hover:bg-[#FFB800]/30 text-[13px] font-extrabold text-[#181A20] cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F3F4F6] hover:bg-[#FFB800]/30 text-[11px] font-extrabold text-[#181A20] cursor-pointer transition-colors"
                           >
-                            <Shuffle className="w-3.5 h-3.5" />
-                            <span>برج عشوائي</span>
+                            <Shuffle className="w-3 h-3" />
+                            <span>عشوائي</span>
                           </button>
                         </div>
-                        <p className="text-[15px] font-bold text-[#181A20] leading-relaxed">
+                        <p className="text-[12.5px] font-bold text-[#181A20] leading-snug">
                           “{currentZodiac.caption}”
                         </p>
                       </div>
                     )}
                   </div>
 
-                  {/* Primary Dropdown Menu Items */}
-                  <div className="p-3 space-y-2">
+                  {/* 2. Scrollable Middle Navigation Rows */}
+                  <div className="p-2.5 space-y-1.5 overflow-y-auto flex-1">
                     {isStaff && (
                       <>
                         <button
                           type="button"
                           onClick={() => {
-                            setMenuOpen(false);
+                            closeMenu();
                             navigate('/');
                           }}
-                          className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-pink-50 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white hover:bg-pink-50 border border-[#181A20]/15 hover:border-[#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
                         >
-                          <span className="flex items-center gap-3.5">
-                            <span className="w-10 h-10 rounded-xl bg-[#EC4899] text-white border border-[#181A20] flex items-center justify-center">
-                              <Activity className="w-5 h-5" />
+                          <span className="flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-lg bg-[#EC4899] text-white border border-[#181A20] flex items-center justify-center shrink-0">
+                              <Activity className="w-4 h-4" />
                             </span>
                             <span className="text-left">
-                              <span className="block text-[16px] font-extrabold leading-tight">
+                              <span className="block text-[14px] font-extrabold leading-tight">
                                 My Activity &amp; Profile
                               </span>
-                              <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
-                                Shift hours, stats &amp; staff details
+                              <span className="block text-[11.5px] font-semibold text-[#525866]">
+                                Shift hours &amp; performance
                               </span>
                             </span>
                           </span>
-                          <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#EC4899] transition-all" />
+                          <ArrowRight className="w-4 h-4 text-[#525866] group-hover:translate-x-0.5 group-hover:text-[#EC4899] transition-all" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => {
-                            setMenuOpen(false);
+                            closeMenu();
                             navigate('/staff/chat');
                           }}
-                          className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-[#EEF3FF] border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                          className="w-full px-3 py-2.5 rounded-xl bg-white hover:bg-[#EEF3FF] border border-[#181A20]/15 hover:border-[#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
                         >
-                          <span className="flex items-center gap-3.5">
-                            <span className="w-10 h-10 rounded-xl bg-[#06B6D4] text-white border border-[#181A20] flex items-center justify-center">
-                              <MessageSquare className="w-5 h-5" />
+                          <span className="flex items-center gap-3">
+                            <span className="w-8 h-8 rounded-lg bg-[#06B6D4] text-white border border-[#181A20] flex items-center justify-center shrink-0">
+                              <MessageSquare className="w-4 h-4" />
                             </span>
                             <span className="text-left">
-                              <span className="block text-[16px] font-extrabold leading-tight">
+                              <span className="block text-[14px] font-extrabold leading-tight">
                                 Team Chat Channels
                               </span>
-                              <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
+                              <span className="block text-[11.5px] font-semibold text-[#525866]">
                                 Attendance, issues &amp; staff room
                               </span>
                             </span>
                           </span>
-                          <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#06B6D4] transition-all" />
+                          <ArrowRight className="w-4 h-4 text-[#525866] group-hover:translate-x-0.5 group-hover:text-[#06B6D4] transition-all" />
                         </button>
                       </>
                     )}
@@ -593,104 +662,103 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => {
-                        setMenuOpen(false);
+                        closeMenu();
                         navigate(ordersDestination);
                       }}
-                      className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-[#EEF3FF] border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                      className="w-full px-3 py-2.5 rounded-xl bg-white hover:bg-[#EEF3FF] border border-[#181A20]/15 hover:border-[#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
                     >
-                      <span className="flex items-center gap-3.5">
-                        <span className="w-10 h-10 rounded-xl bg-[#2D68FE] text-white border border-[#181A20] flex items-center justify-center">
-                          <PackageCheck className="w-5 h-5" />
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-[#2D68FE] text-white border border-[#181A20] flex items-center justify-center shrink-0">
+                          {user?.role === 'Delivery_Agent' ? (
+                            <Truck className="w-4 h-4" />
+                          ) : (
+                            <PackageCheck className="w-4 h-4" />
+                          )}
                         </span>
-                        <span className="text-[16px] font-extrabold">
-                          {ordersMenuLabel}
+                        <span className="text-[14px] font-extrabold flex items-center gap-2">
+                          <span>{ordersMenuLabel}</span>
+                          {isStaff && workBadgeCount > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#FFB800] text-[#181A20] border border-[#181A20] text-[11px] font-black leading-none">
+                              +{workBadgeCount}
+                            </span>
+                          )}
                         </span>
                       </span>
-                      <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-[#2D68FE] transition-all" />
+                      <ArrowRight className="w-4 h-4 text-[#525866] group-hover:translate-x-0.5 group-hover:text-[#2D68FE] transition-all" />
                     </button>
 
                     {user?.role === 'Operator' && (
                       <button
                         type="button"
                         onClick={() => {
-                          setMenuOpen(false);
+                          closeMenu();
                           navigate('/operator/history');
                         }}
-                        className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
+                        className="w-full px-3 py-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#181A20]/15 hover:border-[#181A20] text-[#181A20] flex items-center justify-between transition-all cursor-pointer group"
                       >
-                        <span className="flex items-center gap-3.5">
-                          <span className="w-10 h-10 rounded-xl bg-emerald-500 text-white border border-[#181A20] flex items-center justify-center">
-                            <History className="w-5 h-5" />
+                        <span className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-lg bg-emerald-500 text-white border border-[#181A20] flex items-center justify-center shrink-0">
+                            <History className="w-4 h-4" />
                           </span>
-                          <span className="text-left">
-                            <span className="block text-[16px] font-extrabold leading-tight">
-                              Orders History
-                            </span>
-                            <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
-                              All completed &amp; dispatched orders
-                            </span>
+                          <span className="text-[14px] font-extrabold">
+                            Orders History
                           </span>
                         </span>
-                        <ArrowRight className="w-5 h-5 text-[#181A20] group-hover:translate-x-1 group-hover:text-emerald-600 transition-all" />
+                        <ArrowRight className="w-4 h-4 text-[#525866] group-hover:translate-x-0.5 group-hover:text-emerald-600 transition-all" />
                       </button>
                     )}
 
                     <button
                       type="button"
                       onClick={() => setShowIconPicker((prev) => !prev)}
-                      className={`w-full px-4 py-3.5 rounded-2xl border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] flex items-center justify-between transition-all cursor-pointer ${
+                      className={`w-full px-3 py-2.5 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
                         showIconPicker
-                          ? 'bg-[#FFB800]/25 text-[#181A20]'
-                          : 'bg-white hover:bg-[#F3F4F6] text-[#181A20]'
+                          ? 'bg-[#FFB800]/25 border-[#181A20] text-[#181A20]'
+                          : 'bg-white hover:bg-[#F3F4F6] border-[#181A20]/15 hover:border-[#181A20] text-[#181A20]'
                       }`}
                     >
-                      <span className="flex items-center gap-3.5">
-                        <span className="w-10 h-10 rounded-xl bg-[#FFB800] text-[#181A20] border border-[#181A20] flex items-center justify-center">
-                          <Sparkles className="w-5 h-5" />
+                      <span className="flex items-center gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-[#FFB800] text-[#181A20] border border-[#181A20] flex items-center justify-center shrink-0">
+                          <Sparkles className="w-4 h-4" />
                         </span>
-                        <span className="text-left">
-                          <span className="block text-[16px] font-extrabold leading-tight">
-                            Change Icon
-                          </span>
-                          <span className="block text-[13px] font-bold text-[#525866] mt-0.5">
-                            Pick your Zodiac vibe (12 signs)
-                          </span>
+                        <span className="text-[14px] font-extrabold">
+                          Change Icon
                         </span>
                       </span>
                       <ChevronDown
-                        className={`w-5 h-5 text-[#181A20] transition-transform duration-300 ${
+                        className={`w-4 h-4 text-[#181A20] transition-transform duration-300 ${
                           showIconPicker ? 'rotate-180 text-[#2D68FE]' : ''
                         }`}
                       />
                     </button>
 
                     {showIconPicker && (
-                      <div className="p-3.5 rounded-2xl bg-[#F3F4F6] border-2 border-[#181A20] space-y-3">
-                        <div className="flex items-center justify-between gap-2 px-1">
+                      <div className="p-2.5 rounded-2xl bg-[#F3F4F6] border-2 border-[#181A20] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => handleSelectZodiac('')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#181A20] text-[13px] font-extrabold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#181A20] text-[12px] font-extrabold transition-colors cursor-pointer ${
                               !selectedZodiacId
                                 ? 'bg-[#2D68FE] text-white'
                                 : 'bg-white text-[#181A20] hover:bg-[#FFB800]/20'
                             }`}
                           >
-                            <UserCheck className="w-4 h-4" />
-                            <span>Default Avatar</span>
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Default</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={handlePickRandomZodiac}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EC4899] text-white border border-[#181A20] text-[13px] font-extrabold transition-transform active:scale-95 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EC4899] text-white border border-[#181A20] text-[12px] font-extrabold transition-transform active:scale-95 cursor-pointer"
                           >
-                            <Shuffle className="w-3.5 h-3.5" />
+                            <Shuffle className="w-3 h-3" />
                             <span>Random</span>
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 max-h-[250px] overflow-y-auto pr-0.5">
+                        <div className="grid grid-cols-3 gap-1.5 max-h-[190px] overflow-y-auto pr-0.5">
                           {ZODIAC_ICONS.map((zodiac) => {
                             const active = selectedZodiacId === zodiac.id;
                             return (
@@ -698,23 +766,20 @@ export default function Navbar() {
                                 key={zodiac.id}
                                 type="button"
                                 onClick={() => handleSelectZodiac(zodiac.id)}
-                                className={`relative p-2.5 rounded-2xl border-2 flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer ${
+                                className={`relative p-2 rounded-xl border-2 flex flex-col items-center gap-1 text-center transition-all cursor-pointer ${
                                   active
-                                    ? 'bg-white border-[#181A20] shadow-[3px_3px_0px_#2D68FE]'
+                                    ? 'bg-white border-[#181A20] shadow-[2px_2px_0px_#2D68FE]'
                                     : 'bg-white/85 border-[#181A20]/20 hover:border-[#181A20] hover:bg-white'
                                 }`}
                               >
                                 {active && (
-                                  <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#2D68FE] text-white border border-[#181A20] flex items-center justify-center">
-                                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                  <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-[#2D68FE] text-white border border-[#181A20] flex items-center justify-center">
+                                    <Check className="w-2 h-2 stroke-[3]" />
                                   </span>
                                 )}
                                 <ZodiacBadge zodiac={zodiac} size="sm" />
-                                <span className="text-[13px] font-extrabold text-[#181A20] leading-tight">
+                                <span className="text-[12px] font-extrabold text-[#181A20] leading-tight">
                                   {zodiac.ar.replace('برج ', '')}
-                                </span>
-                                <span className="text-[11px] font-bold text-[#525866] leading-none">
-                                  {zodiac.en}
                                 </span>
                               </button>
                             );
@@ -724,14 +789,14 @@ export default function Navbar() {
                     )}
                   </div>
 
-                  {/* Sign Out Footer */}
-                  <div className="p-3 border-t-2 border-[#181A20] bg-[#F8FAFC]">
+                  {/* 3. Always-Visible Sticky Sign Out Footer */}
+                  <div className="p-2.5 border-t-2 border-[#181A20] bg-[#F8FAFC] shrink-0">
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full px-4 py-3 rounded-xl bg-white hover:bg-red-50 text-red-600 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] text-[16px] font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-red-50 text-red-600 border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none text-[14.5px] font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer"
                     >
-                      <LogOut className="w-5 h-5" />
+                      <LogOut className="w-4 h-4" />
                       <span>Sign out</span>
                     </button>
                   </div>
@@ -768,6 +833,11 @@ export default function Navbar() {
               <Link key={tab.to} to={tab.to} className={mobileClass}>
                 <TabIcon className="w-4 h-4" />
                 <span>{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-[#FFB800] text-[#181A20] border border-[#181A20] text-[11px] font-black leading-none">
+                    +{tab.badge}
+                  </span>
+                )}
               </Link>
             );
           })}

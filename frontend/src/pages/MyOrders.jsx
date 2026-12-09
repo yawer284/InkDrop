@@ -93,12 +93,12 @@ function PendingStageIcon({ active, completed }) {
   const fillSoft = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
-    <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
+    <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none">
       {active && (
         <circle
           cx="32"
           cy="32"
-          r="26"
+          r="25"
           stroke="#2D68FE"
           strokeWidth="2"
           strokeDasharray="4 4"
@@ -110,7 +110,7 @@ function PendingStageIcon({ active, completed }) {
       )}
       <rect
         x="15"
-        y="12"
+        y="13"
         width="26"
         height="34"
         rx="5"
@@ -118,9 +118,9 @@ function PendingStageIcon({ active, completed }) {
         stroke={stroke}
         strokeWidth="2.6"
       />
-      <line x1="21" y1="21" x2="34" y2="21" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="21" y1="27" x2="31" y2="27" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
-      <line x1="21" y1="33" x2="27" y2="33" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="21" y1="22" x2="34" y2="22" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
+      <line x1="21" y1="28" x2="31" y2="28" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
+      <line x1="21" y1="34" x2="27" y2="34" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="43" cy="42" r="11" fill="#FFFFFF" stroke={stroke} strokeWidth="2.6" />
       <line
         x1="43"
@@ -128,7 +128,7 @@ function PendingStageIcon({ active, completed }) {
         x2="43"
         y2="36"
         stroke={stroke}
-        strokeWidth="2.4"
+        strokeWidth="2.5"
         strokeLinecap="round"
         style={
           active
@@ -139,7 +139,7 @@ function PendingStageIcon({ active, completed }) {
             : undefined
         }
       />
-      <line x1="43" y1="42" x2="47.5" y2="42" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="43" y1="42" x2="47.5" y2="42" stroke={stroke} strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -149,16 +149,16 @@ function PrintingStageIcon({ active, completed }) {
   const bodyFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
-    <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
+    <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none">
       <path
-        d="M21 18V12C21 10.9 21.9 10 23 10H41C42.1 10 43 10.9 43 12V18"
+        d="M21 19V13C21 11.9 21.9 11 23 11H41C42.1 11 43 11.9 43 13V19"
         fill="#FFFFFF"
         stroke={stroke}
         strokeWidth="2.5"
       />
       <rect
         x="11"
-        y="18"
+        y="19"
         width="42"
         height="22"
         rx="6"
@@ -168,26 +168,26 @@ function PrintingStageIcon({ active, completed }) {
       />
       <circle
         cx="46"
-        cy="24"
+        cy="25"
         r="2.4"
         fill={active ? '#FFB800' : stroke}
         style={active ? { animation: 'printerLedBlink 0.9s ease-in-out infinite' } : undefined}
       />
-      <rect x="18" y="33" width="28" height="3.5" rx="1.75" fill={stroke} />
+      <rect x="18" y="34" width="28" height="3.5" rx="1.75" fill={stroke} />
       <g style={active ? { animation: 'paperPrintSlide 1.8s ease-in-out infinite' } : undefined}>
         <rect
           x="20"
-          y="34"
+          y="35"
           width="24"
-          height="19"
+          height="18"
           rx="2.5"
           fill="#FFFFFF"
           stroke={stroke}
-          strokeWidth="2.4"
+          strokeWidth="2.5"
         />
-        <line x1="24" y1="40" x2="40" y2="40" stroke={active ? '#2D68FE' : stroke} strokeWidth="2.2" strokeLinecap="round" />
-        <line x1="24" y1="45" x2="37" y2="45" stroke={active ? '#EC4899' : stroke} strokeWidth="2.2" strokeLinecap="round" />
-        <line x1="24" y1="49.5" x2="33" y2="49.5" stroke={active ? '#FFB800' : stroke} strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="24" y1="41" x2="40" y2="41" stroke={active ? '#2D68FE' : stroke} strokeWidth="2.3" strokeLinecap="round" />
+        <line x1="24" y1="45.5" x2="37" y2="45.5" stroke={active ? '#EC4899' : stroke} strokeWidth="2.3" strokeLinecap="round" />
+        <line x1="24" y1="49.5" x2="33" y2="49.5" stroke={active ? '#FFB800' : stroke} strokeWidth="2.3" strokeLinecap="round" />
       </g>
     </svg>
   );
@@ -198,20 +198,20 @@ function ReadyStageIcon({ active, completed }) {
   const boxFill = completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6';
 
   return (
-    <svg viewBox="0 0 64 64" className="w-11 h-11 overflow-visible" fill="none">
+    <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none">
       <g
         style={
           active
             ? {
-                transformOrigin: '32px 34px',
+                transformOrigin: '32px 35px',
                 animation: 'packageReadyBob 2.2s ease-in-out infinite',
               }
             : undefined
         }
       >
-        <rect x="15" y="20" width="34" height="30" rx="6" fill={boxFill} stroke={stroke} strokeWidth="2.6" />
-        <line x1="15" y1="29" x2="49" y2="29" stroke={stroke} strokeWidth="2.4" />
-        <rect x="29" y="20" width="6" height="30" fill={active ? '#FFB800' : '#FFFFFF'} stroke={stroke} strokeWidth="2" />
+        <rect x="15" y="21" width="34" height="29" rx="6" fill={boxFill} stroke={stroke} strokeWidth="2.6" />
+        <line x1="15" y1="30" x2="49" y2="30" stroke={stroke} strokeWidth="2.4" />
+        <rect x="29" y="21" width="6" height="29" fill={active ? '#FFB800' : '#FFFFFF'} stroke={stroke} strokeWidth="2.2" />
         <circle
           cx="45"
           cy="45"
@@ -220,17 +220,17 @@ function ReadyStageIcon({ active, completed }) {
           stroke="#FFFFFF"
           strokeWidth="2"
         />
-        <path d="M41.5 45L44 47.5L49 42.5" stroke="#FFFFFF" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M41.5 45L44 47.5L49 42.5" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <path
-        d="M14 11L15.4 14.6L19 16L15.4 17.4L14 21L12.6 17.4L9 16L12.6 14.6L14 11Z"
+        d="M14 12L15.4 15.4L18.8 16.8L15.4 18.2L14 21.6L12.6 18.2L9.2 16.8L12.6 15.4L14 12Z"
         fill={active ? '#FFB800' : completed ? '#10B981' : '#64748B'}
-        style={active ? { transformOrigin: '14px 16px', animation: 'sparkleTwinkleStage 1.6s ease-in-out infinite' } : undefined}
+        style={active ? { transformOrigin: '14px 16.8px', animation: 'sparkleTwinkleStage 1.6s ease-in-out infinite' } : undefined}
       />
       <path
-        d="M50 9L51 11.5L53.5 12.5L51 13.5L50 16L49 13.5L46.5 12.5L49 11.5L50 9Z"
+        d="M50 10L51 12.5L53.5 13.5L51 14.5L50 17L49 14.5L46.5 13.5L49 12.5L50 10Z"
         fill={active ? '#2D68FE' : completed ? '#10B981' : '#64748B'}
-        style={active ? { transformOrigin: '50px 12.5px', animation: 'sparkleTwinkleStage 1.6s ease-in-out 0.5s infinite' } : undefined}
+        style={active ? { transformOrigin: '50px 13.5px', animation: 'sparkleTwinkleStage 1.6s ease-in-out 0.5s infinite' } : undefined}
       />
     </svg>
   );
@@ -241,17 +241,17 @@ function MotorcycleStageIcon({ active, completed }) {
   const accent = completed ? '#10B981' : active ? '#FFB800' : '#E2E8F0';
 
   return (
-    <svg viewBox="0 0 68 64" className="w-12 h-11 overflow-visible" fill="none">
+    <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none">
       {active && (
         <g style={{ animation: 'motoWindStreak 1.1s linear infinite' }}>
-          <line x1="3" y1="26" x2="11" y2="26" stroke="#2D68FE" strokeWidth="2.2" strokeLinecap="round" />
-          <line x1="1" y1="33" x2="9" y2="33" stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round" />
-          <line x1="4" y1="40" x2="12" y2="40" stroke="#2D68FE" strokeWidth="2.2" strokeLinecap="round" />
+          <line x1="4" y1="25" x2="11" y2="25" stroke="#2D68FE" strokeWidth="2.3" strokeLinecap="round" />
+          <line x1="2" y1="32" x2="9" y2="32" stroke="#38BDF8" strokeWidth="2.3" strokeLinecap="round" />
+          <line x1="5" y1="39" x2="12" y2="39" stroke="#2D68FE" strokeWidth="2.3" strokeLinecap="round" />
         </g>
       )}
       <g style={active ? { animation: 'motoRiderBounce 0.65s ease-in-out infinite' } : undefined}>
-        <rect x="14" y="20" width="11" height="11" rx="2.5" fill={accent} stroke={stroke} strokeWidth="2.2" />
-        <circle cx="33" cy="15" r="5.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.4" />
+        <rect x="13" y="19" width="12" height="12" rx="3" fill={accent} stroke={stroke} strokeWidth="2.4" />
+        <circle cx="33" cy="15" r="5.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.5" />
         <path d="M34.5 13.5H38.5C38.5 16 37 17.5 34.5 17.5V13.5Z" fill={stroke} />
         <path d="M27 32L31 22L38 26L44 26" stroke={stroke} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M17 38H36L43 24M40 24H46" stroke={stroke} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -259,63 +259,65 @@ function MotorcycleStageIcon({ active, completed }) {
           d="M20 34H34L39 39H23L20 34Z"
           fill={completed ? '#D1FAE5' : active ? '#DBEAFE' : '#F3F4F6'}
           stroke={stroke}
-          strokeWidth="2.2"
+          strokeWidth="2.4"
           strokeLinejoin="round"
         />
       </g>
-      <g style={active ? { transformOrigin: '19px 46px', animation: 'wheelSpinFast 0.9s linear infinite' } : undefined}>
-        <circle cx="19" cy="46" r="7.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.6" />
-        <line x1="19" y1="39.5" x2="19" y2="52.5" stroke={stroke} strokeWidth="1.6" />
-        <line x1="12.5" y1="46" x2="25.5" y2="46" stroke={stroke} strokeWidth="1.6" />
+      <g style={active ? { transformOrigin: '18px 46px', animation: 'wheelSpinFast 0.9s linear infinite' } : undefined}>
+        <circle cx="18" cy="46" r="7.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.6" />
+        <line x1="18" y1="39.5" x2="18" y2="52.5" stroke={stroke} strokeWidth="1.8" />
+        <line x1="11.5" y1="46" x2="24.5" y2="46" stroke={stroke} strokeWidth="1.8" />
       </g>
-      <g style={active ? { transformOrigin: '49px 46px', animation: 'wheelSpinFast 0.9s linear infinite' } : undefined}>
-        <circle cx="49" cy="46" r="7.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.6" />
-        <line x1="49" y1="39.5" x2="49" y2="52.5" stroke={stroke} strokeWidth="1.6" />
-        <line x1="42.5" y1="46" x2="55.5" y2="46" stroke={stroke} strokeWidth="1.6" />
+      <g style={active ? { transformOrigin: '46px 46px', animation: 'wheelSpinFast 0.9s linear infinite' } : undefined}>
+        <circle cx="46" cy="46" r="7.5" fill="#FFFFFF" stroke={stroke} strokeWidth="2.6" />
+        <line x1="46" y1="39.5" x2="46" y2="52.5" stroke={stroke} strokeWidth="1.8" />
+        <line x1="39.5" y1="46" x2="52.5" y2="46" stroke={stroke} strokeWidth="1.8" />
       </g>
-      <line x1="10" y1="55.5" x2="58" y2="55.5" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeDasharray="6 5" />
+      <line x1="10" y1="55.5" x2="54" y2="55.5" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="6 5" />
     </svg>
   );
 }
 
 function DeliveredHandsStageIcon({ active, completed }) {
   const isLit = active || completed;
-  const handStroke = isLit ? '#059669' : '#181A20';
-  const courierSleeve = isLit ? '#2D68FE' : '#94A3B8';
-  const customerSleeve = isLit ? '#10B981' : '#CBD5E1';
+  const stroke = isLit ? '#059669' : '#181A20';
   const parcelFill = isLit ? '#FFB800' : '#F3F4F6';
+  const badgeFill = isLit ? '#059669' : '#FFFFFF';
 
   return (
-    <svg viewBox="0 0 68 64" className="w-12 h-11 overflow-visible" fill="none">
-      <g style={isLit ? { animation: 'courierHandOffer 2.4s ease-in-out infinite' } : undefined}>
-        <rect x="5" y="23" width="11" height="11" rx="3" fill={courierSleeve} />
-        <path
-          d="M16 25H26C28 25 29.5 26.5 29.5 28.5C29.5 30.2 28.2 31.5 26.5 31.5H16V25Z"
-          fill="#FFFFFF"
-          stroke={handStroke}
-          strokeWidth="2.3"
-          strokeLinejoin="round"
+    <svg viewBox="0 0 64 64" className="w-12 h-12" fill="none">
+      {/* Sealed Delivered Print Parcel */}
+      <g style={isLit ? { animation: 'packageReadyBob 2.4s ease-in-out infinite' } : undefined}>
+        <rect
+          x="14"
+          y="20"
+          width="36"
+          height="28"
+          rx="6"
+          fill={parcelFill}
+          stroke={stroke}
+          strokeWidth="2.6"
         />
-        <rect x="24" y="16" width="20" height="17" rx="4" fill={parcelFill} stroke={handStroke} strokeWidth="2.4" />
-        <line x1="34" y1="16" x2="34" y2="33" stroke={isLit ? '#FFFFFF' : handStroke} strokeWidth="2.2" />
-        <line x1="24" y1="24.5" x2="44" y2="24.5" stroke={isLit ? '#FFFFFF' : handStroke} strokeWidth="2.2" />
+        <line x1="32" y1="20" x2="32" y2="48" stroke={stroke} strokeWidth="2.4" />
+        <line x1="14" y1="34" x2="50" y2="34" stroke={stroke} strokeWidth="2.4" />
       </g>
-      <g style={isLit ? { animation: 'customerHandReceive 2.4s ease-in-out infinite' } : undefined}>
-        <rect x="52" y="37" width="11" height="11" rx="3" fill={customerSleeve} />
-        <path
-          d="M52 39H36C33.5 39 31.5 40.5 31.5 42.5C31.5 44.5 33.5 46 36 46H52V39Z"
-          fill="#FFFFFF"
-          stroke={handStroke}
-          strokeWidth="2.3"
-          strokeLinejoin="round"
-        />
-      </g>
-      {isLit && (
-        <g style={{ transformOrigin: '34px 9px', animation: 'sparkleTwinkleStage 2s ease-in-out infinite' }}>
-          <circle cx="34" cy="9" r="5.5" fill="#059669" />
-          <path d="M31.5 9L33.2 10.7L36.8 7.3" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      )}
+
+      {/* Top Verification Badge */}
+      <circle
+        cx="32"
+        cy="16"
+        r="8.5"
+        fill={badgeFill}
+        stroke={stroke}
+        strokeWidth="2.5"
+      />
+      <path
+        d="M28.2 16L30.8 18.6L36 13.4"
+        stroke={isLit ? '#FFFFFF' : stroke}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -942,14 +944,6 @@ export default function MyOrders() {
           50% { transform: translateX(-2px); opacity: 1; }
           100% { transform: translateX(-5px); opacity: 0.2; }
         }
-        @keyframes courierHandOffer {
-          0%, 100% { transform: translateX(0px) translateY(0px); }
-          50% { transform: translateX(2.5px) translateY(1px); }
-        }
-        @keyframes customerHandReceive {
-          0%, 100% { transform: translateX(0px) translateY(0px); }
-          50% { transform: translateX(-2.5px) translateY(-1px); }
-        }
         @keyframes invoiceModalPop {
           0% { opacity: 0; transform: translateY(12px) scale(0.97); }
           100% { opacity: 1; transform: translateY(0px) scale(1); }
@@ -1202,7 +1196,7 @@ export default function MyOrders() {
                         This order has been cancelled.
                       </div>
                     ) : (
-                      <div className="px-5 sm:px-8 py-6 bg-[#F8FAFC] border-b-2 border-[#181A20] space-y-5">
+                      <div className="px-5 sm:px-8 py-6 bg-[#F8FAFC] border-b-2 border-[#181A20] space-y-4">
                         {/* Live Stage Status Banner */}
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white border-2 border-[#181A20] shadow-[3px_3px_0px_#181A20]">
                           <div className="flex items-center gap-2.5">
@@ -1233,9 +1227,9 @@ export default function MyOrders() {
                           </span>
                         </div>
 
-                        {/* 5 Stages */}
-                        <div className="overflow-x-auto pb-1">
-                          <div className="relative flex items-start justify-between min-w-[620px]">
+                        {/* 5 Stages (padded vertically so scale & badges never clip) */}
+                        <div className="overflow-x-auto pt-3 pb-2 -mx-1 px-1">
+                          <div className="relative flex items-start justify-between min-w-[640px]">
                             {ORDER_STEPS.map((step, idx) => {
                               const StageIllustration = step.StageIcon;
                               const completed = isDelivered
@@ -1253,7 +1247,7 @@ export default function MyOrders() {
                                 >
                                   {!isLast && (
                                     <div
-                                      className={`absolute top-8 left-1/2 w-full h-[4px] rounded-full transition-colors ${
+                                      className={`absolute top-[34px] left-1/2 w-full h-[4px] rounded-full transition-colors ${
                                         isDelivered || idx < currentStep
                                           ? isDelivered
                                             ? 'bg-emerald-500'
@@ -1264,7 +1258,7 @@ export default function MyOrders() {
                                   )}
 
                                   <div
-                                    className={`relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-300 ${
+                                    className={`relative z-10 w-[72px] h-[72px] rounded-2xl flex items-center justify-center transition-all duration-300 ${
                                       active
                                         ? isDelivered
                                           ? 'bg-emerald-50 border-2 border-[#181A20] shadow-[4px_4px_0px_#059669] scale-105'
@@ -1287,7 +1281,7 @@ export default function MyOrders() {
                                   </div>
 
                                   <span
-                                    className={`mt-2.5 text-[14px] leading-tight ${
+                                    className={`mt-3 text-[14px] leading-tight ${
                                       active
                                         ? isDelivered
                                           ? 'font-extrabold text-emerald-700'
