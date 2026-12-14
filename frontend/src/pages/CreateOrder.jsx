@@ -41,7 +41,6 @@ function LecturePresetArt({ active }) {
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
-        {/* Soft Decorative Background Shapes */}
         <circle
           cx="44"
           cy="26"
@@ -120,7 +119,6 @@ function LecturePresetArt({ active }) {
             strokeWidth="1.8"
           />
 
-          {/* Highlighted Study Line */}
           <rect x="62" y="36" width="46" height="8" rx="3" fill="#FEF08A" />
           <path
             d="M64 40H104"
@@ -129,7 +127,6 @@ function LecturePresetArt({ active }) {
             strokeLinecap="round"
           />
 
-          {/* Bullet Notes */}
           <circle cx="64" cy="52" r="2" fill="#2D68FE" />
           <path
             d="M70 52H106"
@@ -152,7 +149,6 @@ function LecturePresetArt({ active }) {
             strokeLinecap="round"
           />
 
-          {/* Front Badge */}
           <rect
             x="62"
             y="80"
@@ -207,7 +203,6 @@ function ThesisPresetArt({ active }) {
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
-        {/* Stacked Page Thickness Layers */}
         <rect
           x="74"
           y="18"
@@ -229,7 +224,6 @@ function ThesisPresetArt({ active }) {
           strokeWidth="2.5"
         />
 
-        {/* Main Book / Thesis Cover */}
         <g className="preset-anim-bob">
           <rect
             x="66"
@@ -242,7 +236,6 @@ function ThesisPresetArt({ active }) {
             strokeWidth="2.8"
           />
 
-          {/* Cover Title Plaque */}
           <rect
             x="82"
             y="24"
@@ -260,7 +253,6 @@ function ThesisPresetArt({ active }) {
             strokeLinecap="round"
           />
 
-          {/* Academic Seal */}
           <circle
             cx="106"
             cy="70"
@@ -284,7 +276,6 @@ function ThesisPresetArt({ active }) {
           />
         </g>
 
-        {/* Spiral Wire Coil Rings */}
         <g className="preset-anim-bob">
           {[22, 35, 48, 61, 74, 87].map((cy) => (
             <g key={cy}>
@@ -305,7 +296,6 @@ function ThesisPresetArt({ active }) {
           ))}
         </g>
 
-        {/* Floating Page Count Tag */}
         <g className="preset-anim-float-slow">
           <rect x="136" y="68" width="64" height="22" rx="11" fill="#181A20" />
           <text
@@ -328,7 +318,6 @@ function ColorDeckPresetArt() {
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
-        {/* Left Cyan Slide Fanning Out */}
         <g className="preset-anim-fan-left">
           <rect
             x="48"
@@ -351,7 +340,6 @@ function ColorDeckPresetArt() {
           />
         </g>
 
-        {/* Right Magenta Slide Fanning Out */}
         <g className="preset-anim-fan-right">
           <rect
             x="114"
@@ -377,7 +365,6 @@ function ColorDeckPresetArt() {
           />
         </g>
 
-        {/* Center Main Presentation Slide */}
         <g className="preset-anim-bob">
           <rect
             x="76"
@@ -389,7 +376,6 @@ function ColorDeckPresetArt() {
             stroke="#181A20"
             strokeWidth="2.8"
           />
-          {/* Colorful Pie Chart */}
           <circle
             cx="110"
             cy="45"
@@ -411,7 +397,6 @@ function ColorDeckPresetArt() {
             strokeWidth="2.2"
           />
 
-          {/* CMYK Color Bars */}
           <rect
             x="86"
             y="69"
@@ -454,7 +439,6 @@ function ColorDeckPresetArt() {
           />
         </g>
 
-        {/* Floating CMYK Ink Droplets */}
         <circle
           className="preset-anim-pulse"
           cx="38"
@@ -491,7 +475,6 @@ function CadBlueprintPresetArt() {
   return (
     <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
       <svg viewBox="0 0 220 116" fill="none" className="w-full h-full">
-        {/* Unrolling Blueprint Sheet */}
         <g className="preset-anim-unroll">
           <rect
             x="56"
@@ -503,16 +486,12 @@ function CadBlueprintPresetArt() {
             stroke="#181A20"
             strokeWidth="2.8"
           />
-
-          {/* Technical Engineering Grid */}
           <path
             d="M76 18V96M98 18V96M120 18V96M142 18V96M164 18V96M58 36H186M58 56H186M58 76H186"
             stroke="#FFFFFF"
             strokeOpacity="0.24"
             strokeWidth="1.4"
           />
-
-          {/* Drafting Set Square Triangle */}
           <polygon
             points="82,78 82,36 132,78"
             fill="#FFFFFF"
@@ -527,8 +506,6 @@ function CadBlueprintPresetArt() {
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
-
-          {/* Floorplan & Dimension Callout */}
           <rect
             x="138"
             y="32"
@@ -557,7 +534,6 @@ function CadBlueprintPresetArt() {
           </text>
         </g>
 
-        {/* Protective Rolled Tube on Left */}
         <g className="preset-anim-bob">
           <rect
             x="32"
@@ -963,6 +939,340 @@ function Interactive3DCreditCard({
             </span>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Standing Upright 3D Flippable Paper Preview (No Rulers, Clear Scale Diff) */
+/* -------------------------------------------------------------------------- */
+
+function getSteppedPaperPixels(paperCm) {
+  const wCm = Math.max(1, Number(paperCm.w) || 21);
+  const hCm = Math.max(1, Number(paperCm.h) || 29.7);
+  const maxCm = Math.max(wCm, hCm);
+  const minCm = Math.min(wCm, hCm);
+  const isLand = wCm > hCm;
+
+  // Calibrated perceptual curve: creates unmistakable visual steps across A5 -> A4 -> A3 -> A2 -> A1 -> A0
+  // while keeping exact aspect ratio (wCm : hCm)
+  const ratio = Math.pow(Math.min(120, maxCm) / 118.9, 0.72);
+  const longPx = Math.round(Math.min(242, Math.max(68, 36 + 202 * ratio)));
+  const shortPx = Math.max(46, Math.round(longPx * (minCm / maxCm)));
+
+  return isLand
+    ? { width: longPx, height: shortPx }
+    : { width: shortPx, height: longPx };
+}
+
+function Upright3DPaperPreview({
+  displaySize,
+  isCustomSize,
+  isColor,
+  isDouble,
+  bindingType,
+  paperCm,
+  copies,
+}) {
+  const cardRef = useRef(null);
+  const [isBackFlipped, setIsBackFlipped] = useState(false);
+  const [hoverTilt, setHoverTilt] = useState({ rx: 0, ry: 0, gx: 30, gy: 25 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Auto-reset to Front when switching back to Single-Sided
+  useEffect(() => {
+    if (!isDouble) setIsBackFlipped(false);
+  }, [isDouble]);
+
+  const { width: sheetW, height: sheetH } = getSteppedPaperPixels(paperCm);
+  const sizeBadgeText = isCustomSize ? 'CUSTOM' : displaySize;
+  const stackLayers = copies >= 8 ? 3 : copies >= 2 ? 2 : 1;
+
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setHoverTilt({
+      rx: Math.round((0.5 - py) * 16),
+      ry: Math.round((px - 0.5) * 20),
+      gx: Math.round(px * 100),
+      gy: Math.round(py * 100),
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setHoverTilt({ rx: 0, ry: 0, gx: 30, gy: 25 });
+  };
+
+  return (
+    <div className="flex flex-col items-center justify-between w-full flex-1 select-none">
+      {/* Top Flip Trigger */}
+      <div className="w-full flex items-center justify-end mb-2">
+        <button
+          type="button"
+          onClick={() => setIsBackFlipped((f) => !f)}
+          title="Flip sheet to inspect Front & Back"
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#181A20] text-[11px] font-extrabold transition-all cursor-pointer ${
+            isBackFlipped
+              ? 'bg-[#2D68FE] text-white shadow-[2px_2px_0px_#181A20]'
+              : 'bg-white text-[#181A20] hover:bg-[#EEF3FF]'
+          }`}
+        >
+          <RefreshCw
+            className={`w-3 h-3 transition-transform duration-500 ${
+              isBackFlipped ? 'rotate-180' : ''
+            }`}
+          />
+          <span>{isBackFlipped ? 'Back (P.2)' : 'Front (P.1)'}</span>
+        </button>
+      </div>
+
+      {/* Centered Upright 3D Stage */}
+      <div
+        style={{ perspective: '1100px' }}
+        className="w-full h-[264px] rounded-2xl bg-white border-2 border-[#181A20]/15 flex items-center justify-center relative overflow-hidden"
+      >
+        {/* Subtle Soft Floor Shadow under Standing Sheet */}
+        <div
+          aria-hidden="true"
+          style={{
+            width: `${Math.round(sheetW * 0.85)}px`,
+          }}
+          className="absolute bottom-3 h-2.5 rounded-full bg-[#181A20]/12 blur-[3px] transition-all duration-300 pointer-events-none"
+        />
+
+        {/* Standing Upright Flippable Sheet */}
+        <div
+          ref={cardRef}
+          onClick={() => setIsBackFlipped((f) => !f)}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          title="Click to flip Front / Back"
+          style={{
+            width: `${sheetW}px`,
+            height: `${sheetH}px`,
+            transformStyle: 'preserve-3d',
+            transform: `rotateX(${hoverTilt.rx}deg) rotateY(${
+              (isBackFlipped ? 180 : 0) + hoverTilt.ry
+            }deg)`,
+            transition: isHovered
+              ? 'width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease-out'
+              : 'width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          className="relative cursor-pointer"
+        >
+          {/* Multi-copy Stacked Sheets Behind (when copies > 1) */}
+          {stackLayers >= 2 && (
+            <div
+              aria-hidden="true"
+              style={{ transform: 'translateZ(-4px) translate(5px, 5px)' }}
+              className="absolute inset-0 rounded-xl bg-[#F8FAFC] border-2 border-[#181A20] pointer-events-none"
+            />
+          )}
+          {stackLayers >= 3 && (
+            <div
+              aria-hidden="true"
+              style={{ transform: 'translateZ(-8px) translate(10px, 10px)' }}
+              className="absolute inset-0 rounded-xl bg-[#EEF2F6] border-2 border-[#181A20] pointer-events-none"
+            />
+          )}
+
+          {/* ======================= FRONT FACE (PAGE 1) ======================= */}
+          <div
+            style={{ backfaceVisibility: 'hidden' }}
+            className="absolute inset-0 rounded-xl bg-white border-2 border-[#181A20] shadow-[5px_5px_0px_#181A20] overflow-hidden p-2.5 flex flex-col justify-between"
+          >
+            {/* Subtle Specular Sheen on Hover */}
+            <div
+              aria-hidden="true"
+              style={{
+                background: isHovered
+                  ? `radial-gradient(circle at ${hoverTilt.gx}% ${hoverTilt.gy}%, rgba(45,104,254,0.10), transparent 65%)`
+                  : 'none',
+              }}
+              className="absolute inset-0 pointer-events-none"
+            />
+
+            {/* Left Spine Bindings */}
+            {norm(bindingType) === 'stapled' && (
+              <div className="absolute left-1 top-2.5 bottom-2.5 flex flex-col justify-between pointer-events-none z-10">
+                <span className="w-1 h-3 rounded-full bg-slate-700" />
+                <span className="w-1 h-3 rounded-full bg-slate-700" />
+              </div>
+            )}
+
+            {norm(bindingType) === 'spiral' && (
+              <div className="absolute -left-0.5 top-2 bottom-2 flex flex-col justify-between pointer-events-none z-10">
+                {[0, 1, 2, 3, 4].map((ring) => (
+                  <span
+                    key={ring}
+                    className="w-2.5 h-1 rounded-r-full bg-[#181A20] block"
+                  />
+                ))}
+              </div>
+            )}
+
+            {norm(bindingType) === 'thermal' && (
+              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#2D68FE] border-r border-[#181A20] z-10" />
+            )}
+
+            {norm(bindingType) === 'hardcover' && (
+              <div className="absolute left-0 top-0 bottom-0 w-2 bg-[#181A20] border-r border-[#FFB800] z-10" />
+            )}
+
+            {/* Header: Ink Mode Indicator + Paper Size Pill */}
+            <div className="flex items-center justify-between gap-1 pl-1.5 relative z-10">
+              <span
+                style={{
+                  background: isColor
+                    ? 'conic-gradient(from 0deg, #2D68FE, #EC4899, #FFB800, #06B6D4, #2D68FE)'
+                    : 'conic-gradient(from 0deg, #181A20 0deg 180deg, #9CA3AF 180deg 360deg)',
+                }}
+                className="w-3 h-3 rounded-full border border-[#181A20]/30 shrink-0"
+              />
+              <span className="px-1.5 py-0.5 rounded bg-[#EEF3FF] border border-[#181A20]/25 text-[9px] font-black text-[#181A20] leading-none">
+                {sizeBadgeText}
+              </span>
+            </div>
+
+            {/* Middle Content Preview (adapts cleanly to sheet height) */}
+            {sheetH >= 125 && (
+              <div className="my-auto px-1.5 space-y-1.5 relative z-10">
+                <div
+                  className={`h-2 w-2/3 rounded-full ${
+                    isColor ? 'bg-[#2D68FE]' : 'bg-[#181A20]'
+                  }`}
+                />
+                <div className="grid grid-cols-3 gap-1">
+                  <div
+                    className={`h-5 rounded-xs ${
+                      isColor ? 'bg-[#EC4899]/25' : 'bg-slate-200'
+                    }`}
+                  />
+                  <div
+                    className={`h-5 rounded-xs ${
+                      isColor ? 'bg-[#FFB800]/35' : 'bg-slate-300'
+                    }`}
+                  />
+                  <div
+                    className={`h-5 rounded-xs ${
+                      isColor ? 'bg-[#06B6D4]/25' : 'bg-slate-200'
+                    }`}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Footer Lines */}
+            <div className="space-y-1 pl-1.5 relative z-10">
+              <div
+                className={`h-1.5 w-3/4 rounded-full ${
+                  isColor ? 'bg-[#2D68FE]' : 'bg-[#181A20]'
+                }`}
+              />
+              <div
+                className={`h-2 w-full rounded-xs ${
+                  isColor ? 'bg-[#EEF3FF]' : 'bg-gray-100'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* ======================= BACK FACE (PAGE 2) ======================== */}
+          <div
+            style={{
+              backfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg)',
+            }}
+            className={`absolute inset-0 rounded-xl border-2 border-[#181A20] shadow-[5px_5px_0px_#181A20] overflow-hidden p-2.5 flex flex-col justify-between ${
+              isDouble ? 'bg-[#F8FAFC]' : 'bg-[#F1F5F9]'
+            }`}
+          >
+            {/* Spine flips to Right edge on Back Face */}
+            {norm(bindingType) === 'spiral' && (
+              <div className="absolute -right-0.5 top-2 bottom-2 flex flex-col justify-between pointer-events-none z-10">
+                {[0, 1, 2, 3, 4].map((ring) => (
+                  <span
+                    key={ring}
+                    className="w-2.5 h-1 rounded-l-full bg-[#181A20] block"
+                  />
+                ))}
+              </div>
+            )}
+            {norm(bindingType) === 'thermal' && (
+              <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-[#2D68FE] border-l border-[#181A20] z-10" />
+            )}
+            {norm(bindingType) === 'hardcover' && (
+              <div className="absolute right-0 top-0 bottom-0 w-2 bg-[#181A20] border-l border-[#FFB800] z-10" />
+            )}
+
+            {isDouble ? (
+              <>
+                <div className="flex items-center justify-between gap-1 pr-1.5">
+                  <span className="px-1.5 py-0.5 rounded bg-[#181A20] text-[#FFB800] text-[8px] font-black leading-none">
+                    P.2
+                  </span>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      isColor ? 'bg-[#EC4899]' : 'bg-[#525866]'
+                    }`}
+                  />
+                </div>
+                <div className="space-y-1.5 pr-1.5 my-auto">
+                  <div
+                    className={`h-1.5 w-4/5 rounded-full ${
+                      isColor ? 'bg-[#EC4899]' : 'bg-[#525866]'
+                    }`}
+                  />
+                  <div className="h-1.5 w-3/5 rounded-full bg-slate-300" />
+                  {sheetH >= 115 && (
+                    <div
+                      className={`h-4 w-full rounded-xs mt-1 ${
+                        isColor ? 'bg-[#FEF08A]' : 'bg-slate-200'
+                      }`}
+                    />
+                  )}
+                </div>
+                <div className="h-1.5 w-1/2 rounded-full bg-slate-400 pr-1.5" />
+              </>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-center p-1">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">
+                  Blank Back
+                </span>
+                <span className="text-[7.5px] font-bold text-slate-400 mt-0.5">
+                  Single-Sided
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Clean Dimensions Badge Only (Replacing Rulers) */}
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border-2 border-[#181A20] shadow-[2px_2px_0px_#181A20] text-[12px] font-extrabold text-[#181A20] tabular-nums">
+          <span className="text-[#2D68FE]">{sizeBadgeText}</span>
+          <span>•</span>
+          <span>
+            {paperCm.w} × {paperCm.h} cm
+          </span>
+        </span>
+
+        {isDouble && (
+          <button
+            type="button"
+            onClick={() => setIsBackFlipped((f) => !f)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#EEF3FF] border border-[#181A20] text-[11px] font-extrabold text-[#2D68FE] hover:bg-[#DCE7FF] transition-colors cursor-pointer"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>2-Sided</span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -1575,7 +1885,7 @@ export default function CreateOrder() {
 
         {/* 2-Column Full-Width Studio */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* LEFT COLUMN: Upload + Document Specs + Calibrated Ruler */}
+          {/* LEFT COLUMN: Upload + Document Specs + Upright 3D Preview */}
           <div className="lg:col-span-7 space-y-6">
             {/* Upload Dropzone */}
             <div
@@ -1671,18 +1981,6 @@ export default function CreateOrder() {
                   item.custom_height
                 );
 
-                // True 1:1 square cutting mat (0..70cm for A2-A5, 0..130cm for A0/A1 so 118.9cm fits 100% with margin)
-                const maxPaperSide = Math.max(paperCm.w, paperCm.h);
-                const rulerMax = maxPaperSide > 65 ? 130 : 70;
-                const tickStep = rulerMax > 70 ? 10 : 5;
-                const rulerTicks = Array.from(
-                  { length: Math.floor(rulerMax / tickStep) + 1 },
-                  (_, i) => i * tickStep
-                );
-                const widthPct = Math.min(100, (paperCm.w / rulerMax) * 100);
-                const heightPct = Math.min(100, (paperCm.h / rulerMax) * 100);
-                const gridCellPct = (10 / rulerMax) * 100;
-
                 return (
                   <article
                     key={doc.document_id}
@@ -1695,7 +1993,10 @@ export default function CreateOrder() {
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <h2 className="font-display font-extrabold text-[18px] text-[#181A20] truncate">
+                          <h2
+                            dir="auto"
+                            className="font-display font-extrabold text-[18px] text-[#181A20] truncate"
+                          >
                             {doc.file_name}
                           </h2>
                           <p className="text-[14px] text-[#525866] font-bold tabular-nums">
@@ -2031,203 +2332,26 @@ export default function CreateOrder() {
                         </div>
                       </div>
 
-                      {/* Right Side: True 1:1 Calibrated Ruler Live Preview */}
+                      {/* Right Side: Upright 3D Flippable Paper Preview */}
                       <div className="xl:col-span-5 bg-[#F8FAFC] rounded-2xl border-2 border-[#181A20] p-4 sm:p-5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center justify-between gap-2 mb-2">
                           <span className="text-[12px] font-extrabold uppercase tracking-wider text-[#181A20]">
-                            Scale Preview
+                            Preview
                           </span>
-                          <span className="text-[12px] font-extrabold text-[#2D68FE] bg-white border border-[#181A20] px-2.5 py-1 rounded-lg tabular-nums">
-                            {paperCm.w} × {paperCm.h} cm • {orientation}
+                          <span className="text-[12px] font-extrabold text-[#2D68FE] bg-white border border-[#181A20] px-2.5 py-1 rounded-lg">
+                            {orientation}
                           </span>
                         </div>
 
-                        {/* Calibrated Square 1:1 Ruler Stage */}
-                        <div className="flex flex-col items-center justify-center py-1 select-none">
-                          <div className="inline-grid grid-cols-[34px_252px] grid-rows-[28px_252px] bg-white rounded-xl border-2 border-[#181A20] shadow-[4px_4px_0px_#181A20] overflow-hidden">
-                            {/* Top-Left Origin Box */}
-                            <div className="bg-[#EEF3FF] border-r-2 border-b-2 border-[#181A20] flex items-center justify-center text-[9px] font-extrabold text-[#2D68FE]">
-                              cm
-                            </div>
-
-                            {/* Top Horizontal Ruler */}
-                            <div className="relative bg-[#F8FAFC] border-b-2 border-[#181A20]">
-                              {rulerTicks.map((cm) => {
-                                const leftPct = (cm / rulerMax) * 100;
-                                const isMajor =
-                                  rulerMax > 70 ? cm % 20 === 0 : cm % 10 === 0;
-                                return (
-                                  <div
-                                    key={cm}
-                                    style={{ left: `${leftPct}%` }}
-                                    className="absolute bottom-0 top-0"
-                                  >
-                                    <span
-                                      className={`absolute bottom-0 left-0 w-px bg-slate-400 ${
-                                        isMajor ? 'h-2.5 bg-[#181A20]' : 'h-1.5'
-                                      }`}
-                                    />
-                                    {isMajor && (
-                                      <span
-                                        className={`absolute top-1 text-[8px] font-extrabold text-[#181A20] tabular-nums leading-none ${
-                                          cm === 0
-                                            ? 'translate-x-0.5'
-                                            : '-translate-x-1/2'
-                                        }`}
-                                      >
-                                        {cm}
-                                      </span>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            {/* Left Vertical Ruler */}
-                            <div className="relative bg-[#F8FAFC] border-r-2 border-[#181A20]">
-                              {rulerTicks.map((cm) => {
-                                const topPct = (cm / rulerMax) * 100;
-                                const isMajor =
-                                  rulerMax > 70 ? cm % 20 === 0 : cm % 10 === 0;
-                                return (
-                                  <div
-                                    key={cm}
-                                    style={{ top: `${topPct}%` }}
-                                    className="absolute left-0 right-0"
-                                  >
-                                    <span
-                                      className={`absolute right-0 top-0 h-px bg-slate-400 ${
-                                        isMajor ? 'w-2.5 bg-[#181A20]' : 'w-1.5'
-                                      }`}
-                                    />
-                                    {isMajor && (
-                                      <span
-                                        className={`absolute right-3 text-[8px] font-extrabold text-[#181A20] tabular-nums leading-none ${
-                                          cm === 0
-                                            ? 'translate-y-0.5'
-                                            : '-translate-y-1/2'
-                                        }`}
-                                      >
-                                        {cm}
-                                      </span>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-
-                            {/* True 1:1 Calibrated Cutting Mat Area */}
-                            <div
-                              style={{
-                                backgroundImage:
-                                  'linear-gradient(to right, rgba(24,26,32,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,26,32,0.06) 1px, transparent 1px)',
-                                backgroundSize: `${gridCellPct}% ${gridCellPct}%`,
-                              }}
-                              className="relative bg-[#FAFBFC] overflow-hidden"
-                            >
-                              <div
-                                style={{
-                                  left: `${widthPct}%`,
-                                  height: `${heightPct}%`,
-                                }}
-                                className="absolute top-0 border-r border-dashed border-[#2D68FE]/65 pointer-events-none transition-all duration-300"
-                              />
-                              <div
-                                style={{
-                                  top: `${heightPct}%`,
-                                  width: `${widthPct}%`,
-                                }}
-                                className="absolute left-0 border-b border-dashed border-[#2D68FE]/65 pointer-events-none transition-all duration-300"
-                              />
-
-                              {isDouble && (
-                                <div
-                                  style={{
-                                    width: `${widthPct}%`,
-                                    height: `${heightPct}%`,
-                                  }}
-                                  className="absolute top-0 left-0 translate-x-1.5 translate-y-1.5 rounded-xs border border-[#181A20]/50 bg-[#EEF3FF] transition-all duration-300"
-                                />
-                              )}
-
-                              <div
-                                style={{
-                                  width: `${widthPct}%`,
-                                  height: `${heightPct}%`,
-                                }}
-                                className="absolute top-0 left-0 bg-white border-2 border-[#181A20] shadow-xs overflow-hidden p-1.5 flex flex-col justify-between transition-all duration-300"
-                              >
-                                {norm(bindingType) === 'stapled' && (
-                                  <div className="absolute left-0.5 top-1 bottom-1 flex flex-col justify-between pointer-events-none">
-                                    <span className="w-0.5 h-2 rounded-full bg-slate-600" />
-                                    <span className="w-0.5 h-2 rounded-full bg-slate-600" />
-                                  </div>
-                                )}
-
-                                {norm(bindingType) === 'spiral' && (
-                                  <div className="absolute left-0 top-1 bottom-1 flex flex-col justify-between pointer-events-none">
-                                    {[0, 1, 2, 3].map((dot) => (
-                                      <span
-                                        key={dot}
-                                        className="w-1.5 h-0.5 rounded-r-full bg-[#181A20] block"
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-
-                                {norm(bindingType) === 'thermal' && (
-                                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#2D68FE]" />
-                                )}
-
-                                {norm(bindingType) === 'hardcover' && (
-                                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#181A20]" />
-                                )}
-
-                                <div className="flex items-center justify-between gap-1 pl-0.5">
-                                  <span
-                                    style={{
-                                      background: isColor
-                                        ? 'conic-gradient(from 0deg, #2D68FE, #FFB800, #10B981, #2D68FE)'
-                                        : 'conic-gradient(from 0deg, #181A20 0deg 180deg, #9CA3AF 180deg 360deg)',
-                                    }}
-                                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                                  />
-                                  {paperCm.w >= 28 && (
-                                    <span className="text-[8px] font-extrabold text-[#181A20] tabular-nums truncate">
-                                      {isCustomSize ? 'CUSTOM' : displaySize}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div className="space-y-1 pl-0.5">
-                                  <div
-                                    className={`h-1 w-3/4 rounded-full ${
-                                      isColor ? 'bg-[#2D68FE]' : 'bg-[#181A20]'
-                                    }`}
-                                  />
-                                  {paperCm.h >= 24 && (
-                                    <div
-                                      className={`h-2 w-full rounded-xs ${
-                                        isColor ? 'bg-[#EEF3FF]' : 'bg-gray-100'
-                                      }`}
-                                    />
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-white border border-[#181A20] text-[10px] font-extrabold text-[#181A20] tabular-nums shadow-2xs">
-                                W: {paperCm.w} × H: {paperCm.h} cm
-                              </div>
-                            </div>
-                          </div>
-
-                          {isDouble && (
-                            <span className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#181A20] text-[11px] font-extrabold text-[#2D68FE]">
-                              <RefreshCw className="w-3 h-3" />
-                              <span>Front ⇄ Back Duplex</span>
-                            </span>
-                          )}
-                        </div>
+                        <Upright3DPaperPreview
+                          displaySize={displaySize}
+                          isCustomSize={isCustomSize}
+                          isColor={isColor}
+                          isDouble={isDouble}
+                          bindingType={bindingType}
+                          paperCm={paperCm}
+                          copies={item.copies}
+                        />
 
                         {/* Copies & Rate */}
                         <div className="pt-3 mt-3 border-t-2 border-[#181A20] flex items-center justify-between gap-3">

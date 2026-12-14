@@ -1,0 +1,16 @@
+cd Documents/material/Projects/InkDrop/backend/
+source venv/bin/activate
+python3 manage.py runserver
+
+cd Documents/material/Projects/InkDrop/frontend/
+npm run dev
+
+How we can create account for operator / deilvery agents?
+cd Documents/material/Projects/InkDrop/frontend/
+source venv/bin/activate
+python3 manage.py create_staff
+
+Showing Django Dashboard:
+http://127.0.0.1:8000/admin/
+abdallah
+NewAdminPass123!
